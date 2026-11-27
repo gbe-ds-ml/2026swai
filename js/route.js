@@ -23,6 +23,8 @@ let fallbackRouteLine=null;
 let snapLines=[];
 let routeSnapNote='';
 let routeRunToken=0;
+// 경로 패널을 접어도 평가는 유지하고, 경로 취소·재계산 시에는 폐기한다.
+let currentRouteAssessment=null;
 
 /* ── 경로 계산 실행 ── */
 async function runSearchRoute(){
@@ -426,6 +428,11 @@ function evaluateRouteSafety(routeLatLngs,facilityList){
 
 /* ── 경로 패널 ── */
 function updateRoutePanel(summary,safety,isFallback,corridor){
+  currentRouteAssessment={
+    state:isFallback?'fallback':safety?'scored':'unavailable',
+    safety,
+    partial:Boolean(corridor && (corridor.failed>0 || corridor.truncated))
+  };
   const panel=document.getElementById('routePanel');
   if(!panel)return;
   panel.classList.add('show');
@@ -498,6 +505,7 @@ function updateRoutePanel(summary,safety,isFallback,corridor){
     '<br><span style="color:#64748b">모든 이용자 유형에 같은 시설 가중치를 적용합니다. 범죄주의구간·즐겨찾기는 점수에 포함되지 않습니다. 공공데이터 기반 참고값이며 실제 안전이나 범죄 위험을 예측하지 않습니다.</span>';
 }
 function showRoutePanelLoading(){
+  currentRouteAssessment={state:'loading'};
   const panel=document.getElementById('routePanel');
   if(!panel)return;
   panel.dataset.routeState='loading';
@@ -519,6 +527,7 @@ function showRoutePanelLoading(){
   if(typeof clearSafeTimerOffer==='function')clearSafeTimerOffer();
 }
 function clearRoute(hidePanel=true){
+  currentRouteAssessment=null;
   routeRunToken++; /* 진행 중이던 경로 계산 결과를 무효화 */
   routePickMode=false;
   document.body.classList.remove('map-pick-mode');
