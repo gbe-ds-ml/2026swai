@@ -259,8 +259,46 @@ function safeWalkSearchNotice(ko,en){
   return safeWalkSearchLanguage()==='en'?en:ko;
 }
 
+// Explicit Pohang school aliases. A city in the query is a constraint, never a GPS default.
+function pohangHighSchoolQuery(query){
+  const match=String(query).normalize('NFC').trim().match(/^포항(?:시)?(?:의|에\s*있는)?\s*([가-힣]{1,18}(?:고등학교|고))$/u);
+  if(!match || /(?:창고|금고|차고|문고)$/.test(match[1]))return null;
+  const stem=match[1];
+  const full=stem.endsWith('고등학교')?stem:stem.endsWith('여고')?stem.slice(0,-2)+'여자고등학교':stem+'등학교';
+  return {full,prefixed:'포항'+full};
+}
+function isPohangSchool(item,school){
+  const address=String(item.addr||'').trim();
+  const title=String(item.title||'').replace(/<[^>]*>/g,'').replace(/\s+/g,'');
+  return /(?:^|\s)포항시(?:\s|$)/u.test(address) && (title===school.full || title===school.prefixed);
+}
+async function findPohangHighSchool(school){
+  const search=name=>requestVworldSearchCore(name,'PLACE');
+  // The official name might include the city ("포항영신고등학교") or omit it ("대동고등학교").
+  const results=await Promise.allSettled([search(school.full),search(school.prefixed)]);
+  const unique=new Map();
+  for(const result of results){
+    if(result.status!=='fulfilled')continue;
+    for(const item of result.value){
+      if(isPohangSchool(item,school))unique.set([item.lat,item.lng,item.title].join('|'),item);
+    }
+  }
+  if(unique.size)return [...unique.values()];
+  // The first nationwide result page may contain only schools in other cities.
+  const regional=await search('포항시 '+school.full);
+  const verified=regional.filter(item=>isPohangSchool(item,school));
+  const failed=results.find(result=>result.status==='rejected');
+  if(!verified.length && failed)throw failed.reason;
+  return verified;
+}
+
 async function requestVworldSearch(query,type){
   const q=String(query||'').trim();
+  const school=pohangHighSchoolQuery(q);
+  if(school){
+    // An address-only hit cannot establish school identity.
+    return String(type||'PLACE').toUpperCase()==='PLACE'?findPohangHighSchool(school):[];
+  }
   if(!safeWalkNeedsPlaceNormalization(q))return requestVworldSearchCore(q,type);
 
   let directError=null;
