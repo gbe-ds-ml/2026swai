@@ -218,17 +218,26 @@ test('an empty answer, unclosed reasoning, or invalid tool JSON retries the fall
     const env=aiEnv(async model=>{models.push(model);return models.length===1?invalid:{response:'검증된 답변'};});
     const response=await worker.fetch(aiRequest(),env);const data=await response.json();
     assert.equal(response.status,200);assert.equal(data.answer,'검증된 답변');
-    assert.equal(models.length,2);assert.match(models[1],/qwen/);
+    // v2.8.x: chat calls Qwen first and Gemma as the fallback (v2.6.0 used Qwen as the fallback).
+    assert.equal(models.length,2);assert.match(models[0],/qwen/);assert.match(models[1],/gemma/);
   }
 });
 
-test('missing, non-numeric, and out-of-range confidence cannot trigger a route',async()=>{
-  for(const confidence of [undefined,'0.9',NaN,2,-1,null]){
+// v2.8.x no longer asks the model for a confidence value. A route needs a valid origin type and
+// place queries; the frontend then verifies candidates with VWorld and asks the user to confirm.
+test('malformed route arguments cannot trigger a route and retry the fallback model',async()=>{
+  for(const args of [
+    {originType:'gps',originQuery:'',destinationQuery:'포항역'},
+    {originType:'current',originQuery:'',destinationQuery:''},
+    {originType:'current',originQuery:'',destinationQuery:'역'},
+    {originType:'query',originQuery:'',destinationQuery:'포항역'},
+    {originType:'current',originQuery:''},
+    ['current','','포항역']
+  ]){
     let calls=0;
-    const env=aiEnv(async()=>{calls++;return calls===1?{tool_calls:[{name:'prepare_safe_walk_route',arguments:
-      {originType:'current',originQuery:'',destinationQuery:'포항역',confidence}}]}:{response:'출발지와 목적지를 확인해 주세요.'};});
+    const env=aiEnv(async()=>{calls++;return calls===1?{tool_calls:[{name:'prepare_safe_walk_route',arguments:args}]}:{response:'출발지와 목적지를 확인해 주세요.'};});
     const response=await worker.fetch(aiRequest(),env);const data=await response.json();
-    assert.equal(data.action.type,'none');assert.equal(calls,2);
+    assert.equal(response.status,200);assert.equal(data.action.type,'none');assert.equal(calls,2);
   }
 });
 
@@ -254,8 +263,16 @@ test('rate, origin, size, and required binding checks reject before inference',a
   assert.equal((await worker.fetch(aiRequest(' '.repeat(50000)),env)).status,413);
   const limited=await worker.fetch(aiRequest(),{...env,AI_RATE_LIMITER:{limit:async()=>({success:false})}});
   assert.equal(limited.status,429);assert.equal(limited.headers.get('Retry-After'),'60');
-  assert.equal((await worker.fetch(aiRequest(),{AI:env.AI})).status,503);
+  const missingAI=await worker.fetch(aiRequest(),{AI_RATE_LIMITER:env.AI_RATE_LIMITER});
+  assert.equal(missingAI.status,503);assert.equal((await missingAI.json()).code,'AI_BINDING_MISSING');
   assert.equal(calls,0);
+});
+
+test('the rate limiter binding is optional and a limiter error does not block the answer',async()=>{
+  let calls=0;const run=async()=>{calls++;return {response:'답변'};};
+  assert.equal((await worker.fetch(aiRequest(),{AI:{run}})).status,200);
+  const broken=await worker.fetch(aiRequest(),{AI:{run},AI_RATE_LIMITER:{limit:async()=>{throw new Error('limiter down')}}});
+  assert.equal(broken.status,200);assert.equal(calls,2);
 });
 
 test('an unresponsive primary has a bounded wait and falls back',async()=>{
@@ -264,4 +281,23 @@ test('an unresponsive primary has a bounded wait and falls back',async()=>{
   const response=await worker.fetch(aiRequest(),env);
   assert.equal(response.status,200);assert.equal(calls,2);
   assert.equal((await response.json()).answer,'보조 모델 응답');
+});
+
+test('a daily quota error stops without calling the fallback model',async()=>{
+  const models=[];
+  const env=aiEnv(async model=>{models.push(model);throw Object.assign(new Error('3036: daily free allocation of 10,000 neurons'),{code:3036});});
+  const response=await worker.fetch(aiRequest(),env);
+  assert.equal(response.status,429);assert.equal((await response.json()).code,'AI_DAILY_LIMIT');
+  assert.equal(models.length,1);
+});
+
+test('place normalization calls the fast model first and skips AI for Korean-only queries',async()=>{
+  const models=[];
+  const env=aiEnv(async model=>{models.push(model);return {response:'1. 포항역\n- 포항역 KTX'};});
+  const request=query=>new Request('https://example.test/place-normalize',{method:'POST',headers:{
+    Origin:'https://gbe-ds-ml.github.io','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify({query})});
+  const data=await (await worker.fetch(request('Pohang Station'),env)).json();
+  assert.deepEqual(data.candidates,['포항역','포항역 KTX']);assert.equal(models.length,1);assert.match(models[0],/gemma/);
+  assert.deepEqual((await (await worker.fetch(request('포항역'),env)).json()).candidates,[]);
+  assert.equal(models.length,1);
 });
