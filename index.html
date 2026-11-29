@@ -32,6 +32,16 @@
         integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g=="
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
+<script defer src="js/vendor/leaflet-rotate-0.6.2.js"></script>
+<style>
+#mapCompass{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:810;
+ width:46px;height:46px;padding:3px;border:1px solid #bac3d0;border-radius:50%;
+ background:#fff;box-shadow:0 2px 8px #14233d44;cursor:pointer;touch-action:manipulation}
+#mapCompass[hidden]{display:none}
+#mapCompass:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+#mapCompass svg{display:block;width:100%;height:100%}
+</style>
+
 <!-- 기능별로 분리된 SafeWalk 코드 (defer는 선언 순서대로 실행이 보장됨. 순서를 바꾸지 마세요) -->
 <script defer src="js/config.js?v=20260906.1"></script>
 <script defer src="js/utils.js?v=20260906.1"></script>
@@ -41,7 +51,7 @@
 
 <script defer src="js/ui.js?v=20260906.1"></script>
 
-<script defer src="js/map.js?v=20261013.4"></script>
+<script defer src="js/map.js?v=20261129.1"></script>
 <script defer src="js/layers.js?v=20261112.1"></script>
 <script defer src="js/search.js?v=20260922.3"></script>
 <script defer src="js/route.js?v=20260906.1"></script>
@@ -145,7 +155,14 @@
   </div>
 </div>
 
-<div id="map-screen"><div id="map"></div></div>
+<div id="map-screen"><div id="map"></div>
+  <button type="button" id="mapCompass" hidden aria-label="북쪽을 위로" title="북쪽을 위로">
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <text x="20" y="11" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ad2332">N</text>
+      <path d="M20 12 26 24 20 21 14 24Z" fill="#cf283a"/><path d="M20 34 14 24 20 21 26 24Z" fill="#495871"/>
+    </svg>
+  </button>
+</div>
 <div id="map-spinner"><div class="mspin"></div></div>
 
 <div class="topbar" id="topbar">
