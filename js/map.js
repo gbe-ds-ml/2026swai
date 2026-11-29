@@ -938,10 +938,13 @@ function bindMapCompass(view){
   const updateCover=()=>{
     coverFrame=null;
     let covered=false;
-    if(!button.hidden){
+    // 열린 팝업이 없으면 화면 위치를 재지 않음(지도 조작 중 불필요한 레이아웃 계산 방지)
+    const popups=[];
+    view.eachLayer(l=>{ if(l instanceof L.Popup && l._container) popups.push(l); });
+    if(!button.hidden && popups.length){
       const b=button.getBoundingClientRect();
-      view.eachLayer(l=>{
-        if(covered || !(l instanceof L.Popup) || !l._container || !view.hasLayer(l)) return;
+      popups.forEach(l=>{
+        if(covered) return;
         const r=l._container.getBoundingClientRect();
         covered=!(r.right<b.left-4 || r.left>b.right+4 || r.bottom<b.top-4 || r.top>b.bottom+4);
       });

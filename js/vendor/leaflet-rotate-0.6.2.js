@@ -1126,7 +1126,7 @@ var leafletRotate = (() => {
      */
     getEvents() {
       const events = Object.assign(markerProto.getEvents.apply(this, arguments), {
-        rotate: this.update,
+        rotate: this._swOnRotate,
         pitch: this._updatePitchEvents
       });
       if (this._map && this._map._pitch) {
@@ -1163,6 +1163,14 @@ var leafletRotate = (() => {
         this.dragging.enable();
       }
       return ret;
+    },
+    // SafeWalk: during a two-finger gesture the same frame's map._move() fires "zoom", which
+    // already repositions every marker; skip the duplicate update triggered by "rotate".
+    _swOnRotate() {
+      if (this._map && this._map._swGestureBatch) {
+        return;
+      }
+      this.update();
     },
     /**
      * Position and rotate the marker icon and shadow in map-pane coordinates.
@@ -2659,12 +2667,18 @@ var leafletRotate = (() => {
   var SW_ROTATE_START_DEG = 12, SW_ROTATE_MIN_SPAN = 40;
   // src/L.Map.TouchGestures.js
   var zoomOption = L.version.startsWith("2.") ? "pinchZoom" : "touchZoom";
-  function touchToContainerPoint(map, touch) {
-    const container = map.getContainer(), rect = container.getBoundingClientRect();
-    return new L.Point(
-      touch.clientX - rect.left - container.clientLeft,
-      touch.clientY - rect.top - container.clientTop
-    );
+  function touchToContainerPoint(map, touch, box) {
+    if (!box) {
+      const container = map.getContainer(), rect = container.getBoundingClientRect();
+      box = { left: rect.left + container.clientLeft, top: rect.top + container.clientTop };
+    }
+    return new L.Point(touch.clientX - box.left, touch.clientY - box.top);
+  }
+  function swSnapshot(e) {
+    return {
+      touches: Array.prototype.map.call(e.touches, (t) => ({ clientX: t.clientX, clientY: t.clientY })),
+      preventDefault() {}
+    };
   }
   L.Map.mergeOptions({
     /**
@@ -2780,7 +2794,9 @@ var leafletRotate = (() => {
       if (!e.touches || e.touches.length !== 2 || map._animatingZoom || this._zooming || this._rotating || this._gesture) {
         return;
       }
-      const p1 = touchToContainerPoint(map, e.touches[0]), p2 = touchToContainerPoint(map, e.touches[1]), vector = p1.subtract(p2);
+      const container = map.getContainer(), rect = container.getBoundingClientRect();
+      this._swBox = { left: rect.left + container.clientLeft, top: rect.top + container.clientTop };
+      const p1 = touchToContainerPoint(map, e.touches[0], this._swBox), p2 = touchToContainerPoint(map, e.touches[1], this._swBox), vector = p1.subtract(p2);
       const canPitch = this.pitch && map._rotate && Math.abs(vector.x) > Math.abs(vector.y);
       if (!canPitch && !this.zoom && !this.rotate) {
         return;
@@ -2820,10 +2836,33 @@ var leafletRotate = (() => {
       this._moved = false;
       map._stop();
       if (!L.version.startsWith("2.")) {
-        L.DomEvent.on(document, "touchmove", this._onTouchMove, this);
+        L.DomEvent.on(document, "touchmove", this._swQueueTouchMove, this);
         L.DomEvent.on(document, "touchend touchcancel", this._onTouchEnd, this);
       }
       L.DomEvent.preventDefault(e);
+    },
+    // SafeWalk: phones deliver touchmove faster than the screen refreshes (often 120 Hz).
+    // Keep only the latest finger positions and apply them once per animation frame.
+    _swQueueTouchMove(e) {
+      if (!e.touches || e.touches.length !== 2 || !this._gesture) {
+        return;
+      }
+      L.DomEvent.preventDefault(e);
+      this._swPending = swSnapshot(e);
+      if (!this._swFrame) {
+        this._swFrame = requestAnimationFrame(() => this._swFlushTouchMove());
+      }
+    },
+    _swFlushTouchMove() {
+      if (this._swFrame) {
+        cancelAnimationFrame(this._swFrame);
+      }
+      this._swFrame = null;
+      const pending = this._swPending;
+      this._swPending = null;
+      if (pending && this._gesture) {
+        this._onTouchMove(pending);
+      }
     },
     /**
      * Update bearing and/or zoom while the two touch points move.
@@ -2836,7 +2875,7 @@ var leafletRotate = (() => {
       if (!e.touches || e.touches.length !== 2 || !this._gesture) {
         return;
       }
-      const map = this._map, p1 = touchToContainerPoint(map, e.touches[0]), p2 = touchToContainerPoint(map, e.touches[1]), vector = p1.subtract(p2), scale = p1.distanceTo(p2) / this._startDist;
+      const map = this._map, p1 = touchToContainerPoint(map, e.touches[0], this._swBox), p2 = touchToContainerPoint(map, e.touches[1], this._swBox), vector = p1.subtract(p2), scale = p1.distanceTo(p2) / this._startDist;
       let delta;
       if (this._gesture === "pending") {
         const d1 = p1.subtract(this._startP1), d2 = p2.subtract(this._startP2);
@@ -2872,7 +2911,12 @@ var leafletRotate = (() => {
           this._swOffset = Math.sign(turn) * SW_ROTATE_START_DEG;
         }
         if (this._swRotateOn) {
-          map.setBearing(this._swStartBearing + turn - this._swOffset);
+          map._swGestureBatch = !!this._zooming;
+          try {
+            map.setBearing(this._swStartBearing + turn - this._swOffset);
+          } finally {
+            map._swGestureBatch = false;
+          }
         }
       } else if (this._rotating) {
         const theta = Math.atan(vector.x / vector.y);
@@ -2900,22 +2944,20 @@ var leafletRotate = (() => {
             return;
           }
           const mapDelta = map._pitch ? map.containerPointToLayerPoint(this._centerPoint.add(delta)).subtract(map.containerPointToLayerPoint(this._centerPoint)) : delta.rotate(-map.getBearing() * (Math.PI / 180));
-          this._center = map.unproject(map.project(this._pinchStartLatLng).subtract(mapDelta));
+          // SafeWalk: project at the gesture's zoom so the point under the fingers stays put.
+          this._swMapDelta = mapDelta;
+          this._center = map.unproject(map.project(this._pinchStartLatLng, this._zoom).subtract(mapDelta), this._zoom);
         }
       }
       if (!this._moved) {
         map._moveStart(true, false);
         this._moved = true;
       }
-      const moveFn = map._move.bind(map, this._center, this._zoom, { pinch: true, round: false }, void 0);
-      moveFn();
-      if (this.zoom) {
-        if (map.options.zoomAnimation) {
-          map._animateZoomNoDelay(this._center, map._limitZoom(this._zoom));
-        } else {
-          map._resetView(this._center, map._limitZoom(this._zoom));
-        }
-      }
+      // SafeWalk: like stock Leaflet pinch, only move the view here. The previous per-event
+      // _animateZoomNoDelay() also fired zoomend/moveend on every finger move (tile reloads,
+      // facility refresh timers, 3-4 marker repositions per event), which made gestures stutter.
+      // The final zoom is settled once in _onTouchEnd().
+      map._move(this._center, this._zoom, { pinch: true, round: false }, void 0);
       L.DomEvent.preventDefault(e);
     },
     /**
@@ -2924,6 +2966,12 @@ var leafletRotate = (() => {
      * @since leaflet-rotate (v0.1.0)
      */
     _onTouchEnd() {
+      if (this._swPending) {
+        this._swFlushTouchMove();
+      } else if (this._swFrame) {
+        cancelAnimationFrame(this._swFrame);
+        this._swFrame = null;
+      }
       const gesture = this._gesture;
       delete this._gesture;
       this._swGate = false;
@@ -2931,19 +2979,26 @@ var leafletRotate = (() => {
       if (gesture === "pitch" || gesture === "pending" || !this._moved || !(this._zooming || this._rotating)) {
         this._zooming = false;
         this._rotating = false;
-        L.DomEvent.off(document, "touchmove", this._onTouchMove, this);
+        L.DomEvent.off(document, "touchmove", this._swQueueTouchMove, this);
         L.DomEvent.off(document, "touchend touchcancel", this._onTouchEnd, this);
         return;
       }
       this._zooming = false;
       this._rotating = false;
-      L.DomEvent.off(document, "touchmove", this._onTouchMove, this);
+      L.DomEvent.off(document, "touchmove", this._swQueueTouchMove, this);
       L.DomEvent.off(document, "touchend touchcancel", this._onTouchEnd, this);
       if (this.zoom) {
-        if (this._map.options.zoomAnimation) {
-          this._map._animateZoom(this._center, this._map._limitZoom(this._zoom), true, this._map.options.zoomSnap);
+        const map = this._map, zoom = map._limitZoom(this._zoom);
+        let center = this._center;
+        // SafeWalk: snap to the final zoom level around the fingers, not around the screen center.
+        if (this._swMapDelta && this._pinchStartLatLng && map.options[zoomOption] !== "center" && !map._pitch) {
+          center = map.unproject(map.project(this._pinchStartLatLng, zoom).subtract(this._swMapDelta), zoom);
+        }
+        this._swMapDelta = null;
+        if (map.options.zoomAnimation) {
+          map._animateZoom(center, zoom, true, map.options.zoomSnap);
         } else {
-          this._map._resetView(this._center, this._map._limitZoom(this._zoom));
+          map._resetView(center, zoom);
         }
       }
     }
