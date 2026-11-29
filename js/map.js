@@ -859,6 +859,31 @@ function warmupLocation(){
    지도 초기화
    ============================================================ */
 
+function bindMapCompass(view){
+  const button=document.getElementById('mapCompass');
+  if(!button) return;
+  button.hidden=true;
+  if(!view._rotate || typeof view.getBearing !== 'function') return;
+  const needle=button.querySelector('svg');
+  const sync=()=>{
+    const bearing=view.getBearing();
+    button.hidden=Math.min(bearing,360-bearing)<0.05;
+    needle.style.transform='rotate('+bearing+'deg)';
+    const label=document.documentElement.lang==='en'?'Reset map to north':'북쪽을 위로';
+    button.setAttribute('aria-label',label);
+    button.title=label;
+  };
+  const reset=()=>view.setBearing(0);
+  button.addEventListener('click',reset);
+  view.on('rotate',sync);
+  view.once('unload',()=>{
+    view.off('rotate',sync);
+    button.removeEventListener('click',reset);
+    button.hidden=true;
+  });
+  sync();
+}
+
 function initMap(){
 
   /*
@@ -940,6 +965,14 @@ function initMap(){
 
       {
 
+        rotate: typeof L.Map.prototype.setBearing === 'function',
+        touchRotate: L.Browser.touch,
+        bearing: 0,
+        rotateControl: false,
+        compassBearing: false,
+        touchPitch: false,
+        pitchDrag: false,
+        shiftKeyRotate: false,
         zoomControl:
           false,
 
@@ -972,6 +1005,7 @@ function initMap(){
     );
 
 
+  bindMapCompass(map);
   bindPopupCloseGuard();
 
 
@@ -2047,7 +2081,7 @@ function onLocated(){
 
   map.on(
 
-    'moveend',
+    'rotate moveend',
 
     ()=>{
 
@@ -2191,20 +2225,13 @@ function onLocated(){
 
 
   let pointerStart=null;
+  const cancelPointer=()=>{pointerStart=null;};
 
-
-  const onPointerDown=
-    event=>{
-
-      if(
-        event.pointerType ===
-        'mouse'
-      ){
-
-        return;
-
-      }
-
+  const onPointerDown=event=>{
+    if(event.pointerType==='mouse' || event.isPrimary===false){
+      cancelPointer();
+      return;
+    }
 
       pointerStart={
 
@@ -2377,9 +2404,11 @@ function onLocated(){
   );
 
 
+  mapEl.addEventListener('pointercancel',cancelPointer);
   mapDomCleanups.push(
 
     ()=>{
+      mapEl.removeEventListener('pointercancel',cancelPointer);
 
       mapEl.removeEventListener(
 
