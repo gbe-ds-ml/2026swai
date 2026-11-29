@@ -2653,6 +2653,7 @@ var leafletRotate = (() => {
     }
   });
 
+  // SafeWalk modification (2026-11-29): lock each two-finger gesture to zoom or rotation.
   // src/L.Map.TouchGestures.js
   var zoomOption = L.version.startsWith("2.") ? "pinchZoom" : "touchZoom";
   function touchToContainerPoint(map, touch) {
@@ -2782,6 +2783,10 @@ var leafletRotate = (() => {
         return;
       }
       this._gesture = canPitch ? "pending" : "pinch";
+      // Manual flat-map mode only. The next touch pair starts with a fresh decision.
+      this._swIntent = !canPitch && this.rotate && this.zoom && map._rotate ? "undecided" : null;
+      this._swStartAngle = Math.atan2(vector.y, vector.x) * 180 / Math.PI;
+      this._swStartBearing = map.getBearing();
       this._startP1 = p1;
       this._startP2 = p2;
       map._stopPitchBearingAnimation();
@@ -2828,6 +2833,31 @@ var leafletRotate = (() => {
       }
       const map = this._map, p1 = touchToContainerPoint(map, e.touches[0]), p2 = touchToContainerPoint(map, e.touches[1]), vector = p1.subtract(p2), scale = p1.distanceTo(p2) / this._startDist;
       let delta;
+      if (this._swIntent) {
+        const angle = Math.atan2(vector.y, vector.x) * 180 / Math.PI;
+        const turn = ((angle - this._swStartAngle + 540) % 360) - 180;
+        if (this._swIntent === "undecided") {
+          const spanChange = Math.abs(p1.distanceTo(p2) - this._startDist);
+          // Prefer zoom if both movements cross their thresholds in the same event.
+          if (spanChange >= Math.max(3, this._startDist * 0.05)) {
+            this._swIntent = "zoom";
+            this._rotating = false;
+          } else if (this._startDist >= 24 && Math.abs(turn) >= 18) {
+            this._swIntent = "rotate";
+            this._zooming = false;
+            // Consume the dead zone so crossing the threshold does not jerk the map.
+            this._swDeadAngle = Math.sign(turn) * 18;
+          } else {
+            L.DomEvent.preventDefault(e);
+            return;
+          }
+        }
+        if (this._swIntent === "rotate") {
+          map.setBearing(this._swStartBearing + turn - this._swDeadAngle);
+          L.DomEvent.preventDefault(e);
+          return;
+        }
+      }
       if (this._gesture === "pending") {
         const d1 = p1.subtract(this._startP1), d2 = p2.subtract(this._startP2);
         if (Math.max(d1.x * d1.x + d1.y * d1.y, d2.x * d2.x + d2.y * d2.y) < 25) {
@@ -2905,6 +2935,7 @@ var leafletRotate = (() => {
     _onTouchEnd() {
       const gesture = this._gesture;
       delete this._gesture;
+      this._swIntent = null;
       if (gesture === "pitch" || gesture === "pending" || !this._moved || !(this._zooming || this._rotating)) {
         this._zooming = false;
         this._rotating = false;
