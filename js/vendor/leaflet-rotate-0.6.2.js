@@ -2653,7 +2653,10 @@ var leafletRotate = (() => {
     }
   });
 
-  // SafeWalk modification (2026-11-29): lock each two-finger gesture to zoom or rotation.
+  // SafeWalk modification (2026-11-29, rev.2): two-finger pinch zoom and pan work from the start;
+  // rotation only starts after a clear twist (SW_ROTATE_START_DEG), then follows the fingers and pivots
+  // around the finger midpoint together with zoom, like Naver/Google maps.
+  var SW_ROTATE_START_DEG = 12, SW_ROTATE_MIN_SPAN = 40;
   // src/L.Map.TouchGestures.js
   var zoomOption = L.version.startsWith("2.") ? "pinchZoom" : "touchZoom";
   function touchToContainerPoint(map, touch) {
@@ -2783,8 +2786,10 @@ var leafletRotate = (() => {
         return;
       }
       this._gesture = canPitch ? "pending" : "pinch";
-      // Manual flat-map mode only. The next touch pair starts with a fresh decision.
-      this._swIntent = !canPitch && this.rotate && this.zoom && map._rotate ? "undecided" : null;
+      // SafeWalk: every new finger pair starts unrotated; rotation unlocks after a clear twist.
+      this._swGate = !canPitch && map._rotate;
+      this._swRotateOn = false;
+      this._swOffset = 0;
       this._swStartAngle = Math.atan2(vector.y, vector.x) * 180 / Math.PI;
       this._swStartBearing = map.getBearing();
       this._startP1 = p1;
@@ -2833,31 +2838,6 @@ var leafletRotate = (() => {
       }
       const map = this._map, p1 = touchToContainerPoint(map, e.touches[0]), p2 = touchToContainerPoint(map, e.touches[1]), vector = p1.subtract(p2), scale = p1.distanceTo(p2) / this._startDist;
       let delta;
-      if (this._swIntent) {
-        const angle = Math.atan2(vector.y, vector.x) * 180 / Math.PI;
-        const turn = ((angle - this._swStartAngle + 540) % 360) - 180;
-        if (this._swIntent === "undecided") {
-          const spanChange = Math.abs(p1.distanceTo(p2) - this._startDist);
-          // Prefer zoom if both movements cross their thresholds in the same event.
-          if (spanChange >= Math.max(3, this._startDist * 0.05)) {
-            this._swIntent = "zoom";
-            this._rotating = false;
-          } else if (this._startDist >= 24 && Math.abs(turn) >= 18) {
-            this._swIntent = "rotate";
-            this._zooming = false;
-            // Consume the dead zone so crossing the threshold does not jerk the map.
-            this._swDeadAngle = Math.sign(turn) * 18;
-          } else {
-            L.DomEvent.preventDefault(e);
-            return;
-          }
-        }
-        if (this._swIntent === "rotate") {
-          map.setBearing(this._swStartBearing + turn - this._swDeadAngle);
-          L.DomEvent.preventDefault(e);
-          return;
-        }
-      }
       if (this._gesture === "pending") {
         const d1 = p1.subtract(this._startP1), d2 = p2.subtract(this._startP2);
         if (Math.max(d1.x * d1.x + d1.y * d1.y, d2.x * d2.x + d2.y * d2.y) < 25) {
@@ -2883,7 +2863,18 @@ var leafletRotate = (() => {
       if (!(this._zooming || this._rotating)) {
         return;
       }
-      if (this._rotating) {
+      if (this._rotating && this._swGate) {
+        const angle = Math.atan2(vector.y, vector.x) * 180 / Math.PI;
+        const turn = (angle - this._swStartAngle + 540) % 360 - 180;
+        if (!this._swRotateOn && this._startDist >= SW_ROTATE_MIN_SPAN && Math.abs(turn) >= SW_ROTATE_START_DEG) {
+          this._swRotateOn = true;
+          // Start from the threshold so the map does not jump when rotation unlocks.
+          this._swOffset = Math.sign(turn) * SW_ROTATE_START_DEG;
+        }
+        if (this._swRotateOn) {
+          map.setBearing(this._swStartBearing + turn - this._swOffset);
+        }
+      } else if (this._rotating) {
         const theta = Math.atan(vector.x / vector.y);
         let bearingDelta = (theta - this._startTheta) * (180 / Math.PI);
         if (vector.y < 0) {
@@ -2935,7 +2926,8 @@ var leafletRotate = (() => {
     _onTouchEnd() {
       const gesture = this._gesture;
       delete this._gesture;
-      this._swIntent = null;
+      this._swGate = false;
+      this._swRotateOn = false;
       if (gesture === "pitch" || gesture === "pending" || !this._moved || !(this._zooming || this._rotating)) {
         this._zooming = false;
         this._rotating = false;

@@ -859,25 +859,112 @@ function warmupLocation(){
    지도 초기화
    ============================================================ */
 
+/*
+  지도 나침반 (네이버 지도 방식)
+  - 터치 기기: 항상 표시. 두 손가락으로 비틀면 지도가 회전하고, 나침반 바늘이 북쪽을 가리킴
+  - 회전된 상태에서 누르면 중심·확대 수준은 그대로 두고 북쪽이 위로 오도록 부드럽게 복귀
+  - 회전하지 않은 상태에서 누르면 회전 방법을 짧게 안내
+  - PC(마우스): 회전 제스처가 없으므로 회전된 경우에만 표시
+  - 휴대폰 방향 센서는 사용하지 않음(권한 요청 없음)
+*/
 function bindMapCompass(view){
   const button=document.getElementById('mapCompass');
   if(!button) return;
   button.hidden=true;
   if(!view._rotate || typeof view.getBearing !== 'function') return;
-  const needle=button.querySelector('svg');
+
+  const dial=button.querySelector('.compass-dial');
+  const letters=[...button.querySelectorAll('[data-dir]')];
+  const hint=document.getElementById('mapCompassHint');
+  const touchUI=!!(L.Browser.touch || L.Browser.pointer && navigator.maxTouchPoints>0);
+  const isEn=()=>document.documentElement.lang==='en';
+  const norm=b=>((b%360)+360)%360;
+  const isNorth=b=>Math.min(norm(b),360-norm(b))<0.5;
+  let anim=null, hintTimer=null;
+
   const sync=()=>{
-    const bearing=view.getBearing();
-    button.hidden=Math.min(bearing,360-bearing)<0.05;
-    needle.style.transform='rotate('+bearing+'deg)';
-    const label=document.documentElement.lang==='en'?'Reset map to north':'북쪽을 위로';
+    const bearing=norm(view.getBearing());
+    const north=isNorth(bearing);
+    button.hidden=!touchUI && north;
+    button.classList.toggle('is-rotated',!north);
+    if(dial) dial.setAttribute('transform','rotate('+bearing.toFixed(2)+' 20 20)');
+    // 방위 글자는 바늘과 함께 돌되 글자 자체는 똑바로 서 있게 함
+    letters.forEach(t=>t.setAttribute('transform','rotate('+(-bearing).toFixed(2)+' '+t.getAttribute('x')+' '+t.getAttribute('y')+')'));
+    const label=north
+      ?(isEn()?'Compass: north is up':'나침반: 북쪽이 위')
+      :(isEn()?'Reset map to north':'북쪽을 위로');
     button.setAttribute('aria-label',label);
     button.title=label;
   };
-  const reset=()=>view.setBearing(0);
+
+  const stopAnim=()=>{ if(anim){ cancelAnimationFrame(anim); anim=null; } };
+
+  const showHint=()=>{
+    if(!hint) return;
+    hint.textContent=isEn()
+      ?'Twist two fingers to rotate the map'
+      :'두 손가락으로 비틀면 지도가 돌아가요';
+    hint.hidden=false;
+    clearTimeout(hintTimer);
+    hintTimer=setTimeout(()=>{ hint.hidden=true; },2200);
+  };
+
+  const reset=()=>{
+    stopAnim();
+    const start=norm(view.getBearing());
+    if(isNorth(start)){
+      view.setBearing(0);
+      if(touchUI) showHint();
+      return;
+    }
+    if(hint) hint.hidden=true;
+    // 가까운 쪽으로 돌아서 북쪽 복귀 (예: 300° → 360°, 60° → 0°)
+    const delta=start>180?360-start:-start;
+    const t0=performance.now(), dur=280;
+    const step=now=>{
+      const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3);
+      view.setBearing(norm(start+delta*e));
+      if(k<1){ anim=requestAnimationFrame(step); }
+      else { anim=null; view.setBearing(0); }
+    };
+    anim=requestAnimationFrame(step);
+  };
+
+  /*
+    지도 위 말풍선(팝업)은 Leaflet 지도 층 안에 있어 나침반보다 아래에 그려짐.
+    팝업이 나침반 자리와 겹치면 나침반을 잠시 숨겨 팝업 닫기(×) 버튼을 가리지 않게 함
+  */
+  let coverFrame=null;
+  const updateCover=()=>{
+    coverFrame=null;
+    let covered=false;
+    if(!button.hidden){
+      const b=button.getBoundingClientRect();
+      view.eachLayer(l=>{
+        if(covered || !(l instanceof L.Popup) || !l._container || !view.hasLayer(l)) return;
+        const r=l._container.getBoundingClientRect();
+        covered=!(r.right<b.left-4 || r.left>b.right+4 || r.bottom<b.top-4 || r.top>b.bottom+4);
+      });
+    }
+    button.classList.toggle('is-covered',covered);
+  };
+  const queueCover=()=>{ if(!coverFrame) coverFrame=requestAnimationFrame(updateCover); };
+  view.on('popupopen popupclose move zoomend rotate resize',queueCover);
+
+  // 사용자가 다시 지도를 만지면 복귀 애니메이션 중단
+  const onUserTouch=()=>stopAnim();
+  const container=view.getContainer();
+  container.addEventListener('touchstart',onUserTouch,{passive:true});
   button.addEventListener('click',reset);
   view.on('rotate',sync);
   view.once('unload',()=>{
+    stopAnim();
+    clearTimeout(hintTimer);
+    if(coverFrame) cancelAnimationFrame(coverFrame);
+    view.off('popupopen popupclose move zoomend rotate resize',queueCover);
+    if(hint) hint.hidden=true;
     view.off('rotate',sync);
+    container.removeEventListener('touchstart',onUserTouch);
     button.removeEventListener('click',reset);
     button.hidden=true;
   });
