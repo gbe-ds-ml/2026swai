@@ -301,3 +301,71 @@ test('place normalization calls the fast model first and skips AI for Korean-onl
   assert.deepEqual((await (await worker.fetch(request('포항역'),env)).json()).candidates,[]);
   assert.equal(models.length,1);
 });
+
+test('safety facility wording appears in route and stats without changing the calculated score',()=>{
+  const {run,node}=environment();
+  assert.match(source('index.html'),/현재 지도 범위 내에서 조회된 안전시설 수입니다\./);
+  run(`const testSafety=evaluateRouteSafety(
+    [{lat:36,lng:129},{lat:36,lng:129.002}],
+    [{id:'near',key:'bell',lat:36.0009,lng:129.001}]);
+    updateRoutePanel({distanceM:180,durationSec:160},testSafety,false,{failed:0,total:4,truncated:false});`);
+  assert.match(node('routeTitle').textContent,/안전시설 접근성/);
+  assert.equal(node('routeMobileSummary').textContent,'안전시설 1건 · 접근성 '+run('testSafety.score')+'/100점');
+  assert.match(node('routeReason').innerHTML,/안전시설 접근성 원점수/);
+  assert.equal(node('routeScore').textContent,run('testSafety.score')+'점');
+  run("updateRoutePanel({distanceM:180,durationSec:160},null,false,{failed:4,total:4});");
+  assert.equal(node('routeMobileSummary').textContent,'안전시설 조회 실패 · 안전시설 접근성 측정 불가');
+  assert.equal(node('routeScore').textContent,'측정 불가');
+});
+
+test('route assessment accepts both legacy and standardized Korean and English questions',()=>{
+  const {run}=environment();
+  run(source('js/chat-agent.js'));
+  for(const q of [
+    '현재 경로의 시설 접근성 평가 결과를 설명해 주세요.',
+    '현재 경로의 안전시설 접근성 평가 결과를 설명해 주세요.',
+    'Explain the infrastructure accessibility result for my current route.',
+    'Explain the safety infrastructure accessibility result for my current route.'
+  ])assert.equal(run('isCurrentRouteAssessmentQuestion('+JSON.stringify(q)+')'),true,q);
+});
+
+test('English translation recognizes both old and new safety facility summaries and messages',()=>{
+  const {run,context}=environment();
+  context.localStorage.getItem=()=> 'en';
+  run(source('js/safewalk-i18n.js'));
+  run(source('js/safewalk-en-fix.js'));
+  const translate=context.window.safeWalkTranslate;
+  for(const label of ['시설','안전시설']){
+    assert.equal(translate(label+' 6건 · 접근성 9/100점'),'Safety facilities 6 · Accessibility 9/100');
+    assert.equal(translate(label+' 6건 · 접근성 9/100점 · 일부 자료만 반영'),'Safety facilities 6 · Accessibility 9/100 · partial data');
+    assert.match(translate('✅ 경로 계산 완료 · 경로 주변 '+label+' 6건을 반영했습니다.'),/6 nearby safety facilities included/);
+    assert.match(translate(label+' 접근성 원점수 4/45점을 100점 만점으로 환산합니다.'),/4\/45.*100-point scale/);
+    assert.match(translate('이 지역 '+label+' 밀집 · zoom 16↑ 확대 필요'),/Zoom in to level 16\+/);
+  }
+  assert.equal(translate('현재 지도 범위 내에서 조회된 안전시설 수입니다.'),'Safety facilities retrieved within the current map view.');
+  assert.match(translate('🚶 보행 경로 · 안전시설 접근성'),/Safety infrastructure accessibility/);
+  assert.doesNotMatch(translate('일부 안전시설 조회에 실패했습니다. 지도를 이동하거나 다시 시도해 주세요.'),/[가-힣]/);
+});
+
+test('score help stays local and responds to legacy and standardized quick questions',()=>{
+  const {run,context}=environment();
+  const messages=[];
+  run(source('js/chat.js'));
+  context.appendChatMessage=(role,text)=>messages.push({role,text});
+  context.openChatPanel=()=>{};
+  const oldKo='SafeWalk 시설 접근성 점수는 어떻게 계산하나요?';
+  const newKo='SafeWalk 안전시설 접근성 점수는 어떻게 계산하나요?';
+  for(const q of [oldKo,newKo]){
+    run('askChatQuick('+JSON.stringify(q)+')');
+    assert.match(messages.at(-1).text,/안전시설 접근성 점수 계산 안내/);
+  }
+  context.localStorage.getItem=()=> 'en';
+  run(source('js/safewalk-i18n.js'));
+  run(source('js/safewalk-en-fix.js').replace(/\}\)\(\);\s*$/, 'window.testInstallChatEnglishFix=installChatEnglishFix;})();'));
+  context.window.testInstallChatEnglishFix();
+  for(const q of [oldKo,newKo,'How is the SafeWalk infrastructure accessibility score calculated?','How is the SafeWalk safety infrastructure accessibility score calculated?']){
+    run('askChatQuick('+JSON.stringify(q)+')');
+    assert.match(messages.at(-1).text,/safety infrastructure accessibility score/);
+    assert.doesNotMatch(messages.at(-1).text,/[가-힣]/);
+  }
+});
