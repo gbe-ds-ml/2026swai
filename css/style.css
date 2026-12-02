@@ -180,6 +180,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;font-f
 .route-metric .v{font-size:16px;font-weight:900;color:var(--route-red);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .route-metric .v.na{font-size:12px;color:var(--gray);}
 .route-metric .k{font-size:9px;color:var(--gray);font-weight:700;margin-top:3px;white-space:nowrap;}
+.route-metric:last-child .k{white-space:normal;overflow-wrap:anywhere;}
 .route-safe-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
 .route-pill{font-size:10px;font-weight:800;padding:5px 8px;border-radius:999px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;}
 .route-reason{font-size:11px;color:var(--gray);line-height:1.45;margin-top:8px;padding-top:8px;border-top:1px solid var(--gray2);}
