@@ -490,7 +490,7 @@ function updateRoutePanel(summary,safety,isFallback,corridor){
   if(mobileSummary){
     mobileSummary.textContent=isFallback
       ?'경로 API 실패 · 임시 직선 안내'
-      :'시설 '+safety.total+'건 · 접근성 '+safety.score+'/100점'+(incomplete?' · 일부 자료만 반영':'');
+      :'안전시설 '+safety.total+'건 · 접근성 '+safety.score+'/100점'+(incomplete?' · 일부 자료만 반영':'');
   }
 
   document.getElementById('routeReason').innerHTML=
