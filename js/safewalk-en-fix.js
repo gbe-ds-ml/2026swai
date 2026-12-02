@@ -92,16 +92,18 @@
     "현재 위치와 출발지 거리 확인 중...":"Checking the distance to the route origin...",
     "기존 경로 보기":"Preview existing route",
     "📍 현재 위치에서 안내":"📍 Start from my location",
-    "현재 위치에서 안내를 선택하면 경로와 주변 안전시설, 안전도 점수를 다시 계산합니다.":"Starting from your location recalculates the route and nearby infrastructure accessibility score.",
-    "현재 위치에서 안내를 선택하면 경로와 주변 안전시설, 시설 접근성 점수를 다시 계산합니다.":"Starting from your location recalculates the route and nearby infrastructure accessibility score.",
+    "현재 위치에서 안내를 선택하면 경로와 주변 안전시설, 안전도 점수를 다시 계산합니다.":"Starting from your location recalculates the route and nearby safety infrastructure accessibility score.",
+    "현재 위치에서 안내를 선택하면 경로와 주변 안전시설, 안전시설 접근성 점수를 다시 계산합니다.":"Starting from your location recalculates the route and nearby safety infrastructure accessibility score.",
     "내 위치로":"Go to my location",
     "예: 집, 학교, 자주 가는 곳":"e.g. Home, school, or a place you visit often",
     "🚶 안내를 시작합니다. 현재 위치를 따라가며 남은 거리와 시간을 안내합니다.":"🚶 Guidance started. SafeWalk follows your location and shows the remaining distance and time.",
     "안내를 종료할까요? 현재 경로도 함께 삭제됩니다.":"End guidance? The current route will also be removed.",
     "안내를 종료하고 경로를 삭제했습니다.":"Guidance ended and the route was removed.",
     "현재 위치를 확인하지 못했습니다.":"Could not determine your current location.",
-    "📍 현재 위치를 기준으로 경로와 안전도를 다시 계산합니다.":"📍 Recalculating the route and infrastructure accessibility from your current location.",
-    "🚶 현재 위치에서 목적지까지 새 경로로 안내를 시작합니다. 안전시설과 안전도도 새 경로 기준으로 다시 반영했습니다.":"🚶 Starting a new route from your location. Infrastructure accessibility has been recalculated for this route.",
+    "📍 현재 위치를 기준으로 경로와 안전시설 접근성을 다시 계산합니다.":"📍 Recalculating the route and safety infrastructure accessibility from your current location.",
+    "📍 현재 위치를 기준으로 경로와 안전도를 다시 계산합니다.":"📍 Recalculating the route and safety infrastructure accessibility from your current location.",
+    "🚶 현재 위치에서 목적지까지 새 경로로 안내를 시작합니다. 안전시설 조회 결과와 접근성 점수도 새 경로 기준으로 다시 반영했습니다.":"🚶 Starting a new route from your location. Safety facilities and the accessibility score have been updated for this route.",
+    "🚶 현재 위치에서 목적지까지 새 경로로 안내를 시작합니다. 안전시설과 안전도도 새 경로 기준으로 다시 반영했습니다.":"🚶 Starting a new route from your location. Safety infrastructure accessibility has been recalculated for this route.",
     "현재 위치 기준 경로 재계산에 실패했습니다. 기존 경로를 유지합니다.":"Could not recalculate from your location. The existing route is retained.",
     "현재 위치를 다시 확인하고 있습니다. 위치 수신 상태를 확인해 주세요.":"Checking your location again. Please check your location signal.",
     "GPS 정확도가 낮아 도착 여부를 확인할 수 없습니다. 주변 지형과 목적지를 직접 확인해 주세요.":"GPS accuracy is too low to confirm arrival. Check your surroundings and destination directly.",
@@ -121,28 +123,28 @@
     '🔍 지도를 조금 더 확대하면 안전시설이 표시됩니다':'🔍 Zoom in a little more to display safety facilities',
 
     /* 경로 패널 */
-    '🚶 보행 경로 · 시설 접근성':'🚶 Walking route · Infrastructure accessibility',
-    '🚶 보행 경로 · 시설 접근성 평가':'🚶 Walking route · Infrastructure accessibility',
+    '🚶 보행 경로 · 안전시설 접근성':'🚶 Walking route · Safety infrastructure accessibility',
+    '🚶 보행 경로 · 안전시설 접근성 평가':'🚶 Walking route · Safety infrastructure accessibility',
     '보행 경로를 조회한 뒤 경로 주변의 안전시설 접근성을 계산합니다.':'After finding the walking route, SafeWalk evaluates access to nearby safety infrastructure.',
-    '목적지를 선택하면 보행 경로와 시설 접근성을 계산합니다.':'Select a destination to calculate a walking route and infrastructure accessibility.',
+    '목적지를 선택하면 보행 경로와 안전시설 접근성을 계산합니다.':'Select a destination to calculate a walking route and safety infrastructure accessibility.',
     '보행 경로를 우선 안내하고, 경로 주변 안전시설 접근성을 점수화합니다.':'SafeWalk first provides a walking route, then evaluates access to nearby safety infrastructure.',
     '직선거리 참고 · 보행 안내 및 점수 산출 불가':'Straight-line reference only · Walking guidance and score unavailable',
-    '안전시설 조회 실패 · 시설 접근성 측정 불가':'Safety-facility lookup failed · Infrastructure accessibility unavailable',
+    '안전시설 조회 실패 · 안전시설 접근성 측정 불가':'Safety-facility lookup failed · Safety infrastructure accessibility unavailable',
     '도로망 경로를 확인하지 못해 거리에는 두 지점 사이의 직선거리만 표시합니다. 네트워크 상태를 확인하고 길찾기를 다시 실행해 주세요.':'The walking-road route could not be confirmed, so only the straight-line distance is shown. Check your network and try directions again.',
-    '⚠️ 생활안전지도 시설 조회에 모두 실패해 시설 접근성을 계산할 수 없습니다.':'⚠️ SafeMap facility lookups failed, so infrastructure accessibility cannot be calculated.',
+    '⚠️ 생활안전지도 안전시설 조회에 모두 실패해 안전시설 접근성을 계산할 수 없습니다.':'⚠️ SafeMap safety-facility lookups failed, so safety infrastructure accessibility cannot be calculated.',
     '네트워크 상태를 확인한 뒤 길찾기를 다시 실행해 주세요.':'Check your network connection and try directions again.',
-    '점수가 없는 것은 "주변에 시설이 없다"는 뜻이 아니라 "확인하지 못했다"는 뜻입니다.':'No score means the facilities could not be verified; it does not mean that no facilities exist nearby.',
-    '기본점수와 거리 보정은 더하지 않습니다. 정상 조회 결과 시설이 0건이면 0점입니다.':'No base score or short-distance bonus is added. If a successful lookup finds no facilities, the score is 0.',
+    '점수가 없는 것은 "주변에 안전시설이 없다"는 뜻이 아니라 "확인하지 못했다"는 뜻입니다.':'No score means the safety facilities could not be verified; it does not mean that no safety facilities exist nearby.',
+    '기본점수와 거리 보정은 더하지 않습니다. 정상 조회 결과 안전시설이 0건이면 0점입니다.':'No base score or short-distance bonus is added. If a successful lookup finds no safety facilities, the score is 0.',
     '우선순위별 상한: 치안시설 17점(1순위) · CCTV 11점 / 안전비상벨 11점(2순위) · 어린이안전지킴이집 6점(3순위)':'Maximum contribution: police facilities 17 pts (Priority 1) · CCTV 11 pts / emergency bells 11 pts (Priority 2) · Child Safety Houses 6 pts (Priority 3)',
-    '시설은 경로에서 30m·60m·100m·150m 이내에 따라 100%·75%·40%·15%로 차등 반영합니다.':'Facilities contribute 100% / 75% / 40% / 15% when they are within 30 m / 60 m / 100 m / 150 m of the route.',
-    '점수는 레이어 표시 여부와 무관하게 조회된 시설 전체를 기준으로 계산합니다.':'The score uses all retrieved facilities regardless of whether their map layers are visible.',
-    '⚠️ 일부 시설 조회에 실패해 실제보다 낮게 계산되었을 수 있습니다.':'⚠️ Some facility lookups failed, so the score may be lower than it would be with complete data.',
-    '⚠️ 조회 건수 제한으로 일부 시설만 반영되었습니다.':'⚠️ Only some facilities were included because of the lookup-result limit.',
-    '모든 이용자 유형에 같은 시설 가중치를 적용합니다. 범죄주의구간·즐겨찾기는 점수에 포함되지 않습니다. 공공데이터 기반 참고값이며 실제 안전이나 범죄 위험을 예측하지 않습니다.':'The same facility weights are used for all user types. Crime-caution areas and favorites are not included in the score. This is a public-data-based reference indicator and does not predict actual safety or crime risk.',
+    '안전시설은 경로에서 30m·60m·100m·150m 이내에 따라 100%·75%·40%·15%로 차등 반영합니다.':'Safety facilities contribute 100% / 75% / 40% / 15% when they are within 30 m / 60 m / 100 m / 150 m of the route.',
+    '점수는 레이어 표시 여부와 무관하게 조회된 안전시설 전체를 기준으로 계산합니다.':'The score uses all retrieved safety facilities regardless of whether their map layers are visible.',
+    '⚠️ 일부 안전시설 조회에 실패해 실제보다 낮게 계산되었을 수 있습니다.':'⚠️ Some safety-facility lookups failed, so the score may be lower than it would be with complete data.',
+    '⚠️ 조회 건수 제한으로 일부 안전시설만 반영되었습니다.':'⚠️ Only some safety facilities were included because of the lookup-result limit.',
+    '모든 이용자 유형에 같은 안전시설 가중치를 적용합니다. 범죄주의구간·즐겨찾기는 점수에 포함되지 않습니다. 공공데이터 기반 참고값이며 실제 안전이나 범죄 위험을 예측하지 않습니다.':'The same safety-facility weights are used for all user types. Crime-caution areas and favorites are not included in the score. This is a public-data-based reference indicator and does not predict actual safety or crime risk.',
     '🧭 경로 계산 중':'🧭 Calculating route',
     '보행 경로를 한 번 호출한 뒤 경로 주변 안전시설을 분석합니다.':'SafeWalk is calculating the walking route and then checking nearby safety infrastructure.',
     '계산 중':'Calculating...',
-    '안전시설을 강제 경유하지 않으며, 완성된 보행 경로 주변 시설만 점수화합니다.':'SafeWalk does not force detours through facilities; it scores facilities near the completed walking route.',
+    '안전시설을 강제 경유하지 않으며, 완성된 보행 경로 주변 안전시설만 점수화합니다.':'SafeWalk does not force detours through safety facilities; it scores safety facilities near the completed walking route.',
     '보행 경로와 안전시설을 분석하고 있습니다.':'Analyzing the walking route and nearby safety infrastructure.',
 
     /* 상세 / 안내 */
@@ -217,13 +219,13 @@
     '범죄예방환경설계':'CPTED areas',
     '범죄주의구간':'Crime caution area',
     '안전시설':'Safety facility',
-    '(이 지역 시설 밀집)':'(dense facility area)',
+    '(이 지역 안전시설 밀집)':'(dense safety-facility area)',
     '지도를 확대하면 선택한 레이어가 표시됩니다.':'Zoom in to display the selected layer.',
     '조회 실패':'Lookup failed',
-    '일부 시설 조회에 실패했습니다. 지도를 이동하거나 다시 시도해 주세요.':'Some facility lookups failed. Move the map or try again.',
+    '일부 안전시설 조회에 실패했습니다. 지도를 이동하거나 다시 시도해 주세요.':'Some safety-facility lookups failed. Move the map or try again.',
     '+ 표시는 조회 제한으로 일부 데이터만 집계되었음을 뜻합니다.':'A “+” mark means only part of the data was counted because of the lookup limit.',
-    '일부 시설 조회에 실패했습니다. 지도를 이동하거나 다시 시도해 주세요. + 표시는 조회 제한으로 일부 데이터만 집계되었음을 뜻합니다.':'Some facility lookups failed. Move the map or try again. A “+” mark means only part of the data was counted because of the lookup limit.',
-    '시설 조회 응답 형식이 올바르지 않습니다.':'The facility lookup response was not in the expected format.',
+    '일부 안전시설 조회에 실패했습니다. 지도를 이동하거나 다시 시도해 주세요. + 표시는 조회 제한으로 일부 데이터만 집계되었음을 뜻합니다.':'Some safety-facility lookups failed. Move the map or try again. A “+” mark means only part of the data was counted because of the lookup limit.',
+    '안전시설 조회 응답 형식이 올바르지 않습니다.':'The safety-facility lookup response was not in the expected format.',
 
     /* 지도 팝업 */
     '📍 현재 내 위치':'📍 My current location',
@@ -287,7 +289,7 @@
     '도착지를 마저 지정해 주세요.':'Please set the destination as well.',
 
     /* 경로 */
-    '⚠️ 경로는 표시했지만 안전시설 조회에 실패해 시설 접근성을 계산하지 못했습니다.':'⚠️ The route is shown, but the safety-facility lookup failed, so infrastructure accessibility could not be calculated.',
+    '⚠️ 경로는 표시했지만 안전시설 조회에 실패해 안전시설 접근성을 계산하지 못했습니다.':'⚠️ The route is shown, but the safety-facility lookup failed, so safety infrastructure accessibility could not be calculated.',
     '⚠️ 보행 경로를 조회하지 못했습니다. 점선은 두 지점을 연결한 참고선이며 실제 이동 경로가 아닙니다.':'⚠️ The walking route could not be retrieved. The dotted line only connects the two points for reference and is not an actual route.',
     '경로 API 실패 · 임시 직선 안내':'Route service unavailable · Temporary straight-line reference',
     '실제 도로망 경로 요청 실패':'The walking-network route request failed',
@@ -357,32 +359,32 @@
     '현재 브라우저에서는 위치 기능을 사용할 수 없습니다.':'Location services are not available in this browser.',
     '현재 위치를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.':'Could not determine your current location. Please try again shortly.',
     '지원하지 않는 안전시설 종류입니다.':'Unsupported safety-facility type.',
-    '시설 자료가 일부만 조회되어 결과를 확인할 수 없습니다.':'Only part of the facility data was retrieved, so the result cannot be confirmed.',
+    '안전시설 자료가 일부만 조회되어 결과를 확인할 수 없습니다.':'Only part of the safety-facility data was retrieved, so the result cannot be confirmed.',
     '현재 위치 주변에서 요청한 안전시설을 찾지 못했습니다. 생활안전지도 데이터 제공 범위에 따라 일부 지역은 결과가 없을 수 있습니다.':'The requested safety facility was not found near your current location. Some areas may return no results depending on SafeMap data coverage.',
     '현재 위치 기준 가까운 안전시설을 종류별로 확인했습니다.':'The nearest safety facilities from your current location are listed by type.',
     '거리는 현재 GPS 좌표 기준 직선거리입니다. 실제 보행거리는 “여기로 길찾기”에서 확인해 주세요.':'Distances are straight-line distances from your current GPS position. Use “Directions here” to check the actual walking distance.',
-    '시설 조회 기능을 사용할 수 없습니다. 페이지를 새로고침해 주세요.':'The facility lookup function is unavailable. Please refresh the page.',
-    '모든 시설 조회 실패':'All facility lookups failed',
-    '일부 시설 자료를 확인하지 못했습니다. 조회된 결과를 안내하며, 더 가까운 시설이 있을 수 있습니다.':'Some facility data could not be retrieved. The results shown use the data available; a closer facility may exist.',
-    '생활안전지도에서 주변 시설을 조회하지 못했습니다. 잠시 후 다시 시도해 주세요.':'Nearby facilities could not be retrieved from SafeMap. Please try again shortly.',
+    '안전시설 조회 기능을 사용할 수 없습니다. 페이지를 새로고침해 주세요.':'The safety-facility lookup function is unavailable. Please refresh the page.',
+    '모든 안전시설 조회 실패':'All safety-facility lookups failed',
+    '일부 안전시설 자료를 확인하지 못했습니다. 조회된 결과를 안내하며, 더 가까운 안전시설이 있을 수 있습니다.':'Some safety-facility data could not be retrieved. The results shown use the data available; a closer safety facility may exist.',
+    '생활안전지도에서 주변 안전시설을 조회하지 못했습니다. 잠시 후 다시 시도해 주세요.':'Nearby safety facilities could not be retrieved from SafeMap. Please try again shortly.',
 
     /* 시설 접근성 점수 설명 (AI 서버를 거치지 않는 고정 안내) */
-    '시설 접근성 점수 계산 안내':'How the infrastructure accessibility score is calculated',
-    '현재 계산식: 시설 원점수 ÷ 45 × 100':'Formula: raw facility score ÷ 45 × 100',
+    '안전시설 접근성 점수 계산 안내':'How the safety infrastructure accessibility score is calculated',
+    '현재 계산식: 안전시설 원점수 ÷ 45 × 100':'Formula: raw safety-facility score ÷ 45 × 100',
     '현재 버전은 기본점수와 거리 보너스를 더하지 않습니다.':'This version adds no base score and no distance bonus.',
-    '시설별 최대 점수':'Maximum score by facility type',
+    '안전시설별 최대 점수':'Maximum score by safety-facility type',
     '• 치안시설: 17점':'• Police facilities: 17 pts',
     '• CCTV: 11점':'• CCTV: 11 pts',
     '• 안전비상벨: 11점':'• Emergency bells: 11 pts',
     '• 아동안전지킴이집: 6점':'• Child Safety Houses: 6 pts',
     '• 어린이안전지킴이집: 6점':'• Child Safety Houses: 6 pts',
-    '시설별 가중 점수에 경로와의 거리를 반영합니다.':'The weighted score of each facility reflects its distance from the route.',
+    '안전시설별 가중 점수에 경로와의 거리를 반영합니다.':'The weighted score of each safety facility reflects its distance from the route.',
     '• 30m 이내: 100%':'• Within 30 m: 100%',
     '• 30m 초과~60m 이내: 75%':'• Over 30 m, up to 60 m: 75%',
     '• 60m 초과~100m 이내: 40%':'• Over 60 m, up to 100 m: 40%',
     '• 100m 초과~150m 이내: 15%':'• Over 100 m, up to 150 m: 15%',
     '• 150m 초과: 반영하지 않음':'• Over 150 m: not counted',
-    '정상 조회 결과 시설이 없으면 0점입니다. 모든 시설 조회가 실패하면 점수를 산출하지 않습니다.':'If a successful lookup finds no facilities, the score is 0. If every facility lookup fails, no score is produced.',
+    '정상 조회 결과 안전시설이 없으면 0점입니다. 모든 안전시설 조회가 실패하면 점수를 산출하지 않습니다.':'If a successful lookup finds no safety facilities, the score is 0. If every safety-facility lookup fails, no score is produced.',
     '일부 자료만 조회되면 실제보다 낮게 계산될 수 있습니다.':'If only part of the data is retrieved, the score may be lower than it would be with complete data.',
     '100점은 평가항목의 상한이며, 안전 확률이나 실제 안전을 보장하는 수치가 아닙니다.':'100 is the upper limit of the evaluated items. It is not a probability of safety and does not guarantee actual safety.'
   };
@@ -397,18 +399,18 @@
     '장소를 다시 선택할게요.':'I will choose the place again.'
   };
 
-  const SCORE_HELP_QUESTION_EN='How is the SafeWalk infrastructure accessibility score calculated?';
-  const SCORE_HELP_QUESTION_KO='SafeWalk 시설 접근성 점수는 어떻게 계산하나요?';
+  const SCORE_HELP_QUESTION_EN='How is the SafeWalk safety infrastructure accessibility score calculated?';
+  const SCORE_HELP_QUESTION_KO='SafeWalk 안전시설 접근성 점수는 어떻게 계산하나요?';
   const SCORE_HELP_LINES_KO=[
-    '시설 접근성 점수 계산 안내','',
-    '현재 계산식: 시설 원점수 ÷ 45 × 100',
+    '안전시설 접근성 점수 계산 안내','',
+    '현재 계산식: 안전시설 원점수 ÷ 45 × 100',
     '현재 버전은 기본점수와 거리 보너스를 더하지 않습니다.','',
-    '시설별 최대 점수',
+    '안전시설별 최대 점수',
     '• 치안시설: 17점','• CCTV: 11점','• 안전비상벨: 11점','• 아동안전지킴이집: 6점','',
-    '시설별 가중 점수에 경로와의 거리를 반영합니다.',
+    '안전시설별 가중 점수에 경로와의 거리를 반영합니다.',
     '• 30m 이내: 100%','• 30m 초과~60m 이내: 75%','• 60m 초과~100m 이내: 40%',
     '• 100m 초과~150m 이내: 15%','• 150m 초과: 반영하지 않음','',
-    '정상 조회 결과 시설이 없으면 0점입니다. 모든 시설 조회가 실패하면 점수를 산출하지 않습니다.',
+    '정상 조회 결과 안전시설이 없으면 0점입니다. 모든 안전시설 조회가 실패하면 점수를 산출하지 않습니다.',
     '일부 자료만 조회되면 실제보다 낮게 계산될 수 있습니다.',
     '100점은 평가항목의 상한이며, 안전 확률이나 실제 안전을 보장하는 수치가 아닙니다.'
   ];
@@ -449,12 +451,12 @@
     if(m)return 'Approx. '+m[1]+' in a straight line from the selected point';
 
     /* 레이어 */
-    m=text.match(/^(.+)은\(는\) (이 지역 시설 밀집으로 )?zoom (\d+) 이상에서 표시됩니다\.$/);
-    if(m)return facilityNameEn(m[1])+' is shown at zoom level '+m[3]+' or higher'+(m[2]?' because this area has many facilities':'')+'.';
+    m=text.match(/^(.+)은\(는\) (이 지역 (?:안전)?시설 밀집으로 )?zoom (\d+) 이상에서 표시됩니다\.$/);
+    if(m)return facilityNameEn(m[1])+' is shown at zoom level '+m[3]+' or higher'+(m[2]?' because this area has many safety facilities':'')+'.';
     m=text.match(/^알 수 없는 레이어: (.+)$/);
     if(m)return 'Unknown layer: '+m[1];
-    m=text.match(/^시설 조회 실패: HTTP (\d+)$/);
-    if(m)return 'Facility lookup failed: HTTP '+m[1];
+    m=text.match(/^(?:안전)?시설 조회 실패: HTTP (\d+)$/);
+    if(m)return 'Safety-facility lookup failed: HTTP '+m[1];
     m=text.match(/^(.*?)(치안시설|CCTV|안전비상벨|아동안전지킴이집|어린이안전지킴이집)\s+(\d)순위$/u);
     if(m&&/^[^\p{L}\p{N}]*$/u.test(m[1]))return m[1]+FACILITY_EN[m[2]]+' · Priority '+m[3];
 
@@ -469,7 +471,7 @@
     if(m)return 'Current location ↔ route origin · approx. '+m[1];
 
     /* AI 안내 화면 */
-    m=text.match(/^조회된 시설 중 현재 위치에서 가까운 (.+)입니다\.$/);
+    m=text.match(/^조회된 (?:안전)?시설 중 현재 위치에서 가까운 (.+)입니다\.$/);
     if(m)return 'This is the nearest '+lowerFirst(facilityNameEn(m[1]))+' found from your current location.';
     m=text.match(/^‘(.+)’의 장소 검색 결과를 찾지 못했습니다\. 지역명과 시설명을 함께 입력해 주세요\. 예: “현재 위치에서 포항시 포항역까지”$/);
     if(m)return 'No place results were found for “'+m[1]+'”. Enter the area name together with the place name, e.g. “From my current location to Pohang Station, Pohang”.';
@@ -504,7 +506,7 @@
     const text=raw.trim();
     if(!text)return raw;
 
-    const exact=EXACT_EN.get(text)||EXACT_EN.get(text.replace(/\s+/g,' '))||EXACT_EN.get(text.replace(/아동안전지킴이집/g,'어린이안전지킴이집'));
+    const exact=EXACT_EN.get(text)||EXACT_EN.get(text.replace(/\s+/g,' '))||EXACT_EN.get(text.replace(/아동안전지킴이집/g,'어린이안전지킴이집'))||EXACT_EN.get(text.replace(/(?<![가-힣])시설/g,'안전시설'));
     if(exact)return raw.replace(text,exact);
 
     let m;
@@ -529,8 +531,8 @@
 
     m=text.match(/^(.*?)\s*(치안시설|안전비상벨|아동안전지킴이집|어린이안전지킴이집|범죄주의구간)$/u);
     if(m&&/^[^\p{L}\p{N}]*$/u.test(m[1]))return raw.replace(text,m[1]+(m[1]?' ':'')+(FACILITY_EN[m[2]]||'Crime caution area'));
-    m=text.match(/^(이 지역 시설 밀집 · )?zoom (\d+)↑ 확대 필요$/);
-    if(m)return raw.replace(text,(m[1]?'Dense facility area · ':'')+'Zoom in to level '+m[2]+'+');
+    m=text.match(/^(이 지역 (?:안전)?시설 밀집 · )?zoom (\d+)↑ 확대 필요$/);
+    if(m)return raw.replace(text,(m[1]?'Dense safety-facility area · ':'')+'Zoom in to level '+m[2]+'+');
 
     /* 상단 사용자 유형 */
     m=text.match(/^([👴🧒👩🧍‍♂️🧍‍♀️]?\s*)(어린이|여성·청소년|노인)$/);
@@ -546,8 +548,8 @@
     m=text.match(/^🔍?\s*확대 필요\s*[—-]\s*(.+)$/);
     if(m){
       let tail=m[1]
-        .replace(/이 지역 시설 밀집/g,'dense facility area')
-        .replace(/이 지역 시설이 많음/g,'many facilities in this area');
+        .replace(/이 지역 (?:안전)?시설 밀집/g,'dense safety-facility area')
+        .replace(/이 지역 (?:안전)?시설이 많음/g,'many safety facilities in this area');
       for(const [ko,en] of Object.entries(FACILITY_EN))tail=tail.replaceAll(ko,en);
       return raw.replace(text,'🔍 Zoom in — '+tail);
     }
@@ -570,14 +572,14 @@
     if(m)return raw.replace(text,m[1]+'/'+m[2]+' pts');
 
     /* 경로 모바일 요약 */
-    m=text.match(/^시설\s*(\d+)건\s*·\s*접근성\s*(\d+(?:\.\d+)?)\/100점(.*)$/);
+    m=text.match(/^(?:안전)?시설\s*(\d+)건\s*·\s*접근성\s*(\d+(?:\.\d+)?)\/100점(.*)$/);
     if(m){
       const suffix=m[3].includes('일부 자료만 반영')
         ?' · partial data'
         :'';
       return raw.replace(
         text,
-        'Facilities '+m[1]+' · Accessibility '+m[2]+'/100'+suffix
+        'Safety facilities '+m[1]+' · Accessibility '+m[2]+'/100'+suffix
       );
     }
 
@@ -603,11 +605,11 @@
     }
 
     /* 상세 설명 */
-    m=text.match(/^시설 접근성 원점수\s*(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)점을\s*100점 만점으로 환산합니다\.$/);
+    m=text.match(/^(?:안전)?시설 접근성 원점수\s*(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)점을\s*100점 만점으로 환산합니다\.$/);
     if(m){
       return raw.replace(
         text,
-        'Raw infrastructure score '+m[1]+'/'+m[2]+' is converted to a 100-point scale.'
+        'Raw safety infrastructure score '+m[1]+'/'+m[2]+' is converted to a 100-point scale.'
       );
     }
 
@@ -647,11 +649,11 @@
     }
 
     /* 완료 toast */
-    m=text.match(/^✅ 경로 계산 완료 · 경로 주변 시설\s*(\d+)건을 반영했습니다\./);
+    m=text.match(/^✅ 경로 계산 완료 · 경로 주변 (?:안전)?시설\s*(\d+)건을 반영했습니다\./);
     if(m){
       return raw
-        .replace(/✅ 경로 계산 완료 · 경로 주변 시설\s*\d+건을 반영했습니다\./,
-          '✅ Route calculation complete · '+m[1]+' nearby facilities included.')
+        .replace(/✅ 경로 계산 완료 · 경로 주변 (?:안전)?시설\s*\d+건을 반영했습니다\./,
+          '✅ Route calculation complete · '+m[1]+' nearby safety facilities included.')
         .replace(/뒤로가기·X를 눌러도 경로는 유지됩니다\. 메인 화면에서도 같은 이용자 유형으로 다시 들어오면 경로가 복원됩니다\./,
           'The route remains when you press Back or X and can be restored when you return to the same user type.')
         .replace(/종료하려면 '길찾기 취소'를 눌러주세요\./,
@@ -886,7 +888,7 @@
     if(typeof askChatQuick==='function'&&!askChatQuick.__swEnglish){
       const originalAsk=askChatQuick;
       const wrappedAsk=function(message){
-        if(isEnglish()&&(message===SCORE_HELP_QUESTION_EN||message===SCORE_HELP_QUESTION_KO)){
+        if(isEnglish()&&(message===SCORE_HELP_QUESTION_EN||message===SCORE_HELP_QUESTION_KO||message==='How is the SafeWalk infrastructure accessibility score calculated?'||message==='SafeWalk 시설 접근성 점수는 어떻게 계산하나요?')){
           if(typeof chatBusy!=='undefined'&&chatBusy)return;
           if(typeof openChatPanel==='function')openChatPanel();
           const answer=SCORE_HELP_LINES_KO.map(line=>line?fullTranslate(line):line).join('\n');

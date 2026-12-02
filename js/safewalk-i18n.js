@@ -104,24 +104,25 @@
     '어린이안전지킴이집':'Child Safety House',
     '범죄주의구간':'Crime caution area',
     '안전시설':'Safety facility',
+    '현재 지도 범위 내에서 조회된 안전시설 수입니다.':'Safety facilities retrieved within the current map view.',
     'CCTV':'CCTV',
 
-    '🚶 보행 경로 · 시설 접근성 평가':'🚶 Walking route · Infrastructure accessibility',
-    '목적지를 선택하면 보행 경로와 시설 접근성을 계산합니다.':'Select a destination to calculate a walking route and infrastructure accessibility.',
+    '🚶 보행 경로 · 안전시설 접근성 평가':'🚶 Walking route · Safety infrastructure accessibility',
+    '목적지를 선택하면 보행 경로와 안전시설 접근성을 계산합니다.':'Select a destination to calculate a walking route and safety infrastructure accessibility.',
     '거리':'Distance',
     '예상 시간':'Estimated time',
-    '시설 접근성':'Infrastructure access',
+    '안전시설 접근성':'Safety infrastructure access',
     '목적지를 선택하면 요약 정보가 표시됩니다.':'Select a destination to view route details.',
     '상세 점수 보기':'View score details',
     '상세 점수 접기':'Hide score details',
     '보행 경로를 우선 안내하고, 경로 주변 안전시설 접근성을 점수화합니다.':'SafeWalk first provides a walking route, then evaluates access to nearby safety infrastructure.',
-    '시설 접근성 점수':'Infrastructure Accessibility Score',
+    '안전시설 접근성 점수':'Safety Infrastructure Accessibility Score',
 
     'AI 안내':'AI Guide',
     '가까운 안전시설':'Nearby safety facilities',
     'SafeWalk AI 안전 도우미':'SafeWalk AI Safety Guide',
     'Cloudflare Workers AI · 공공데이터 기반 안내':'Cloudflare Workers AI · Public-data-based guidance',
-    '시설 접근성 점수':'Infrastructure Accessibility Score',
+    '안전시설 접근성 점수':'Safety Infrastructure Accessibility Score',
     '안전시설 설명':'Safety facilities',
     '길찾기 사용법':'How to use directions',
     '현재 경로 설명':'Explain current route',
@@ -171,8 +172,9 @@
     const trimmed=raw.trim();
     if(!trimmed)return raw;
 
-    if(EXACT.has(trimmed)){
-      return raw.replace(trimmed,EXACT.get(trimmed));
+    const exact=EXACT.get(trimmed)||EXACT.get(trimmed.replace(/(?<![가-힣])시설/g,'안전시설'));
+    if(exact){
+      return raw.replace(trimmed,exact);
     }
 
     const extra=window.safeWalkExtraTranslation;
@@ -195,11 +197,11 @@
     m=trimmed.match(/^기준 지점에서 직선거리 약 (.+)$/);
     if(m)return raw.replace(trimmed,'Approx. '+m[1]+' straight-line distance from the reference point');
 
-    m=trimmed.match(/^조회된 시설 중 현재 위치에서 가까운 (.+)입니다\.$/);
+    m=trimmed.match(/^조회된 (?:안전)?시설 중 현재 위치에서 가까운 (.+)입니다\.$/);
     if(m)return raw.replace(trimmed,'This is the nearest '+m[1]+' found from your current location.');
 
-    m=trimmed.match(/^※ 현재 위치 정확도는 약 (\d+)m입니다\. 실제 시설 거리·순서는 차이가 있을 수 있습니다\.$/);
-    if(m)return raw.replace(trimmed,'※ Current location accuracy is about '+m[1]+' m. Actual facility distance and order may differ.');
+    m=trimmed.match(/^※ 현재 위치 정확도는 약 (\d+)m입니다\. 실제 (?:안전)?시설 거리·순서는 차이가 있을 수 있습니다\.$/);
+    if(m)return raw.replace(trimmed,'※ Current location accuracy is about '+m[1]+' m. Actual safety-facility distance and order may differ.');
 
     m=trimmed.match(/^(.+)까지 SafeWalk 보행 경로를 계산합니다\.$/);
     if(m)return raw.replace(trimmed,'Calculating a SafeWalk walking route to '+m[1]+'.');
@@ -296,14 +298,14 @@
     const guideRows=document.querySelectorAll('#routeGuide .route-guide-row > span:last-child');
     if(guideRows[0])guideRows[0].innerHTML='Shows a <strong>walking route</strong> and evaluates nearby safety infrastructure.';
     if(guideRows[1])guideRows[1].innerHTML='Reflects nearby <strong>police facilities, CCTV, emergency bells, and Child Safety Houses</strong> with configured weights.';
-    if(guideRows[2])guideRows[2].textContent='Shows infrastructure accessibility as a 0–100 reference score.';
+    if(guideRows[2])guideRows[2].textContent='Shows safety infrastructure accessibility as a 0–100 reference score.';
 
     setText('#routeGuide .route-guide-more','View score calculation');
     const guideDetail=document.querySelectorAll('#routeGuide .route-guide-detail > div');
     if(guideDetail[0])guideDetail[0].innerHTML='<strong>Proximity</strong>: within 30 m 100% · 60 m 75% · 100 m 40% · 150 m 15%';
     if(guideDetail[1])guideDetail[1].innerHTML='<strong>Maximum contribution</strong>: police 17 · CCTV 11 · emergency bell 11 · Child Safety House 6 (total 45)';
-    if(guideDetail[2])guideDetail[2].innerHTML='<strong>Infrastructure Accessibility Score</strong>: raw facility score ÷ 45 × 100 (0 facilities = 0; lookup failure = unavailable)';
-    if(guideDetail[3])guideDetail[3].textContent='The score uses all successfully retrieved facilities regardless of layer visibility. It is a public-data-based reference indicator and does not guarantee actual safety. Crime caution layers are not directly included in the score.';
+    if(guideDetail[2])guideDetail[2].innerHTML='<strong>Safety Infrastructure Accessibility Score</strong>: raw safety-facility score ÷ 45 × 100 (0 safety facilities = 0; lookup failure = unavailable)';
+    if(guideDetail[3])guideDetail[3].textContent='The score uses all successfully retrieved safety facilities regardless of layer visibility. It is a public-data-based reference indicator and does not guarantee actual safety. Crime caution layers are not directly included in the score.';
 
     setText('.cpted-title','Crime Prevention Environment Design Map');
     setText('.cpted-desc','View CPTED areas separately');
@@ -362,14 +364,14 @@
 
     setText('#zoomNotice','🔍 Zoom in a little more to display safety facilities');
     setText('#sheetLabel','Layers');
-    setHtml('#statsNote','Facilities retrieved within the current map view.<br>Areas hidden behind panels are also included.<span id="statsStatus" hidden></span>');
+    setHtml('#statsNote','Safety facilities retrieved within the current map view.<br>Areas hidden behind panels are also included.<span id="statsStatus" hidden></span>');
 
-    setText('#routeTitle','🚶 Walking route · Infrastructure accessibility');
-    setText('#routeSub','Select a destination to calculate a walking route and infrastructure accessibility.');
+    setText('#routeTitle','🚶 Walking route · Safety infrastructure accessibility');
+    setText('#routeSub','Select a destination to calculate a walking route and safety infrastructure accessibility.');
     const metricLabels=document.querySelectorAll('#routePanel .route-metric .k');
     if(metricLabels[0])metricLabels[0].textContent='Distance';
     if(metricLabels[1])metricLabels[1].textContent='Estimated time';
-    if(metricLabels[2])metricLabels[2].textContent='Infrastructure access';
+    if(metricLabels[2])metricLabels[2].textContent='Safety infrastructure access';
     setText('#routeMobileSummary','Select a destination to view route details.');
     setText('#routePanel .route-details-open-label','View score details');
     setText('#routePanel .route-details-close-label','Hide score details');
@@ -394,7 +396,7 @@
     }
     if(quickBtns[1]){
       quickBtns[1].textContent='Accessibility score';
-      quickBtns[1].setAttribute('onclick',"askChatQuick('How is the SafeWalk infrastructure accessibility score calculated?')");
+      quickBtns[1].setAttribute('onclick',"askChatQuick('How is the SafeWalk safety infrastructure accessibility score calculated?')");
     }
     if(quickBtns[2]){
       quickBtns[2].textContent='Safety facilities';
@@ -406,7 +408,7 @@
     }
     if(quickBtns[4]){
       quickBtns[4].textContent='Explain current route';
-      quickBtns[4].setAttribute('onclick',"askChatQuick('Explain the infrastructure accessibility result for my current route.')");
+      quickBtns[4].setAttribute('onclick',"askChatQuick('Explain the safety infrastructure accessibility result for my current route.')");
     }
 
     setText('#chatWeatherQuick','Weather');

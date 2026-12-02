@@ -434,7 +434,7 @@ async function swFindNearestFacility(
 
     if(items.truncated){
       throw new Error(
-        '시설 자료가 일부만 조회되어 결과를 확인할 수 없습니다.'
+        '안전시설 자료가 일부만 조회되어 결과를 확인할 수 없습니다.'
       );
     }
   }
@@ -495,7 +495,7 @@ function swAppendFacilityResults(results,command){
 
   if(results.length === 1){
     lead.textContent =
-      '조회된 시설 중 현재 위치에서 가까운 ' +
+      '조회된 안전시설 중 현재 위치에서 가까운 ' +
       SW_CHAT_FACILITY_META[results[0].key].label +
       '입니다.';
   }else{
@@ -523,7 +523,7 @@ function swAppendFacilityResults(results,command){
     note.textContent =
       '※ 현재 위치 정확도는 약 ' +
       Math.round(accuracy) +
-      'm입니다. 실제 시설 거리·순서는 차이가 있을 수 있습니다.';
+      'm입니다. 실제 안전시설 거리·순서는 차이가 있을 수 있습니다.';
     bubble.appendChild(note);
   }
 
@@ -763,7 +763,7 @@ async function swBeginFacilityCommand(command){
     hideChatTyping();
     appendChatMessage(
       'bot',
-      '시설 조회 기능을 사용할 수 없습니다. 페이지를 새로고침해 주세요.',
+      '안전시설 조회 기능을 사용할 수 없습니다. 페이지를 새로고침해 주세요.',
       true
     );
     return {status:'error'};
@@ -831,7 +831,7 @@ async function swBeginFacilityCommand(command){
       ).length;
 
     if(failed === settled.length){
-      throw new Error('모든 시설 조회 실패');
+      throw new Error('모든 안전시설 조회 실패');
     }
 
     const results =
@@ -856,7 +856,7 @@ async function swBeginFacilityCommand(command){
 
       appendChatMessage(
         'bot',
-        '일부 시설 자료를 확인하지 못했습니다. 조회된 결과를 안내하며, 더 가까운 시설이 있을 수 있습니다.',
+        '일부 안전시설 자료를 확인하지 못했습니다. 조회된 결과를 안내하며, 더 가까운 안전시설이 있을 수 있습니다.',
         true
       );
     }
@@ -889,7 +889,7 @@ async function swBeginFacilityCommand(command){
 
     appendChatMessage(
       'bot',
-      '생활안전지도에서 주변 시설을 조회하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+      '생활안전지도에서 주변 안전시설을 조회하지 못했습니다. 잠시 후 다시 시도해 주세요.',
       true
     );
 

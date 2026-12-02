@@ -65,10 +65,10 @@ async function requestSafemapMarkers(key,bounds){
         method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
         body:params,signal:ctrl.signal
       });
-      if(!res.ok)throw new Error('시설 조회 실패: HTTP '+res.status);
+      if(!res.ok)throw new Error('안전시설 조회 실패: HTTP '+res.status);
       const data=await res.json();
       if(!data||data.error||data.ok===false||!Array.isArray(data.resultList)){
-        throw new Error('시설 조회 응답 형식이 올바르지 않습니다.');
+        throw new Error('안전시설 조회 응답 형식이 올바르지 않습니다.');
       }
       const rows=data.resultList;
       const signature=JSON.stringify(rows);
@@ -132,7 +132,7 @@ function updateChipDensityHints(){
     if(!el)return;
     const need=getLayerMinZoom(key);
     if(!zoomBlocked&&isLayerDensitySuppressed(key)){
-      el.textContent=(getLayerZoomReason(key)==='density'?'이 지역 시설 밀집 · ':'')+'zoom '+need+'↑ 확대 필요';
+      el.textContent=(getLayerZoomReason(key)==='density'?'이 지역 안전시설 밀집 · ':'')+'zoom '+need+'↑ 확대 필요';
       el.style.display='block';
     }else{
       el.textContent='';
@@ -156,7 +156,7 @@ function updateZoomNotice(blocked){
     const parts=sup.map(k=>{
       const label=LAYER[k]?LAYER[k].label:k;
       const need=getLayerMinZoom(k);
-      const why=getLayerZoomReason(k)==='density'?' (이 지역 시설 밀집)':'';
+      const why=getLayerZoomReason(k)==='density'?' (이 지역 안전시설 밀집)':'';
       return label+' zoom '+need+'↑'+why;
     });
     el.textContent='🔍 확대 필요 — '+parts.join(' · ');
@@ -315,7 +315,7 @@ function setXmlLayerVisible(key,on){
     updateChipDensityHints();
     updateZoomNotice(false);
     updateStats();
-    showRouteToast((LAYER[key]?LAYER[key].label:key)+'은(는) '+(getLayerZoomReason(key)==='density'?'이 지역 시설 밀집으로 ':'')+'zoom '+getLayerMinZoom(key)+' 이상에서 표시됩니다.');
+    showRouteToast((LAYER[key]?LAYER[key].label:key)+'은(는) '+(getLayerZoomReason(key)==='density'?'이 지역 안전시설 밀집으로 ':'')+'zoom '+getLayerMinZoom(key)+' 이상에서 표시됩니다.');
     return;
   }
   if(on){
@@ -673,7 +673,7 @@ function updateStats(){
   if(status){
     const visible=g.xml.filter(key=>chipOn[key]&&!zoomBlocked&&!isLayerDensitySuppressed(key));
     const messages=[];
-    if(visible.some(key=>markerFetchErrors[key]))messages.push('일부 시설 조회에 실패했습니다. 지도를 이동하거나 다시 시도해 주세요.');
+    if(visible.some(key=>markerFetchErrors[key]))messages.push('일부 안전시설 조회에 실패했습니다. 지도를 이동하거나 다시 시도해 주세요.');
     if(visible.some(key=>markerFetchTruncated[key]))messages.push('+ 표시는 조회 제한으로 일부 데이터만 집계되었음을 뜻합니다.');
     status.textContent=messages.join(' ');
     status.hidden=!messages.length;

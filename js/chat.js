@@ -121,7 +121,7 @@ function hideChatTyping(){
 function getSafeWalkChatContext(){
   const context={
     service:'SafeWalk',
-    safetyMethod:'시설 접근성 원점수/45*100. 기본점수·거리보정 없음. 0건은 0점, 조회 실패는 측정 불가.',
+    safetyMethod:'안전시설 접근성 원점수/45*100. 기본점수·거리보정 없음. 0건은 0점, 조회 실패는 측정 불가.',
     selectedGroup:grp&&GROUP[grp]?GROUP[grp].label:null,
     currentArea:(document.getElementById('locTxt')?.textContent||'').trim()||null
   };
@@ -895,7 +895,7 @@ function setChatBusy(busy){
 
 function askChatQuick(message) {
   const isScoreHelp =
-    message === 'SafeWalk 시설 접근성 점수는 어떻게 계산하나요?';
+    /^SafeWalk (?:안전)?시설 접근성 점수는 어떻게 계산하나요\?$/.test(message);
 
   if (chatBusy) return;
   openChatPanel();
@@ -903,25 +903,25 @@ function askChatQuick(message) {
   /* 점수 설명은 AI 서버를 호출하지 않습니다. */
   if (isScoreHelp) {
     const answer = [
-      '시설 접근성 점수 계산 안내',
+      '안전시설 접근성 점수 계산 안내',
       '',
-      '현재 계산식: 시설 원점수 ÷ 45 × 100',
+      '현재 계산식: 안전시설 원점수 ÷ 45 × 100',
       '현재 버전은 기본점수와 거리 보너스를 더하지 않습니다.',
       '',
-      '시설별 최대 점수',
+      '안전시설별 최대 점수',
       '• 치안시설: 17점',
       '• CCTV: 11점',
       '• 안전비상벨: 11점',
       '• 아동안전지킴이집: 6점',
       '',
-      '시설별 가중 점수에 경로와의 거리를 반영합니다.',
+      '안전시설별 가중 점수에 경로와의 거리를 반영합니다.',
       '• 30m 이내: 100%',
       '• 30m 초과~60m 이내: 75%',
       '• 60m 초과~100m 이내: 40%',
       '• 100m 초과~150m 이내: 15%',
       '• 150m 초과: 반영하지 않음',
       '',
-      '정상 조회 결과 시설이 없으면 0점입니다. 모든 시설 조회가 실패하면 점수를 산출하지 않습니다.',
+      '정상 조회 결과 안전시설이 없으면 0점입니다. 모든 안전시설 조회가 실패하면 점수를 산출하지 않습니다.',
       '일부 자료만 조회되면 실제보다 낮게 계산될 수 있습니다.',
       '100점은 평가항목의 상한이며, 안전 확률이나 실제 안전을 보장하는 수치가 아닙니다.'
     ].join('\n');

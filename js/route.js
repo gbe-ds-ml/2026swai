@@ -57,10 +57,10 @@ async function runSearchRoute(){
     const safety=allFailed?null:evaluateRouteSafety(routeLatLngs,corridor.facilities);
     updateRoutePanel(summary,safety,false,corridor);
     if(allFailed){
-      showRouteToast('⚠️ 경로는 표시했지만 안전시설 조회에 실패해 시설 접근성을 계산하지 못했습니다.');
+      showRouteToast('⚠️ 경로는 표시했지만 안전시설 조회에 실패해 안전시설 접근성을 계산하지 못했습니다.');
     }else{
   showRouteToast(
-  '✅ 경로 계산 완료 · 경로 주변 시설 '+
+  '✅ 경로 계산 완료 · 경로 주변 안전시설 '+
   safety.total+
   '건을 반영했습니다.\n'+
   '뒤로가기·X를 눌러도 경로는 유지됩니다. 메인 화면에서도 같은 이용자 유형으로 다시 들어오면 경로가 복원됩니다.\n'+
@@ -444,7 +444,7 @@ function updateRoutePanel(summary,safety,isFallback,corridor){
   const incomplete=partialFail||Boolean(corridor&&corridor.truncated);
   panel.dataset.routeState=isFallback?'fallback':'road';
 
-  document.getElementById('routeTitle').textContent=isFallback?'⚠️ 보행 경로 조회 실패':'🚶 보행 경로 · 시설 접근성';
+  document.getElementById('routeTitle').textContent=isFallback?'⚠️ 보행 경로 조회 실패':'🚶 보행 경로 · 안전시설 접근성';
   document.getElementById('routeSub').textContent=isFallback
     ?'점선은 출발지와 목적지를 연결한 참고선입니다. 실제 이동 경로로 이용하지 마세요.'
     :'보행 경로를 조회한 뒤 경로 주변의 안전시설 접근성을 계산합니다.';
@@ -470,11 +470,11 @@ function updateRoutePanel(summary,safety,isFallback,corridor){
   if(!safety){
     /* 시설 조회 전멸: 가짜 점수를 보여주지 않는다 */
     document.getElementById('routeSafeList').innerHTML='';
-    if(mobileSummary)mobileSummary.textContent='안전시설 조회 실패 · 시설 접근성 측정 불가';
+    if(mobileSummary)mobileSummary.textContent='안전시설 조회 실패 · 안전시설 접근성 측정 불가';
     document.getElementById('routeReason').innerHTML=
-      '⚠️ 생활안전지도 시설 조회에 모두 실패해 시설 접근성을 계산할 수 없습니다.'+
+      '⚠️ 생활안전지도 안전시설 조회에 모두 실패해 안전시설 접근성을 계산할 수 없습니다.'+
       '<br>네트워크 상태를 확인한 뒤 길찾기를 다시 실행해 주세요.'+
-      '<br><span style="color:#94a3b8">점수가 없는 것은 "주변에 시설이 없다"는 뜻이 아니라 "확인하지 못했다"는 뜻입니다.</span>';
+      '<br><span style="color:#94a3b8">점수가 없는 것은 "주변에 안전시설이 없다"는 뜻이 아니라 "확인하지 못했다"는 뜻입니다.</span>';
     return;
   }
 
@@ -494,15 +494,15 @@ function updateRoutePanel(summary,safety,isFallback,corridor){
   }
 
   document.getElementById('routeReason').innerHTML=
-    '시설 접근성 원점수 '+safety.facilityScore+'/'+FACILITY_TOTAL_CAP+'점을 100점 만점으로 환산합니다.'+
-    '<br>기본점수와 거리 보정은 더하지 않습니다. 정상 조회 결과 시설이 0건이면 0점입니다.'+
+    '안전시설 접근성 원점수 '+safety.facilityScore+'/'+FACILITY_TOTAL_CAP+'점을 100점 만점으로 환산합니다.'+
+    '<br>기본점수와 거리 보정은 더하지 않습니다. 정상 조회 결과 안전시설이 0건이면 0점입니다.'+
     '<br>우선순위별 상한: 치안시설 17점(1순위) · CCTV 11점 / 안전비상벨 11점(2순위) · 어린이안전지킴이집 6점(3순위)'+
-    '<br>시설은 경로에서 30m·60m·100m·150m 이내에 따라 100%·75%·40%·15%로 차등 반영합니다.'+
-    '<br>점수는 레이어 표시 여부와 무관하게 조회된 시설 전체를 기준으로 계산합니다.'+
-    (partialFail?'<br><span class="snap-note">⚠️ 일부 시설 조회에 실패해 실제보다 낮게 계산되었을 수 있습니다.</span>':'')+
-    (corridor&&corridor.truncated?'<br><span class="snap-note">⚠️ 조회 건수 제한으로 일부 시설만 반영되었습니다.</span>':'')+
+    '<br>안전시설은 경로에서 30m·60m·100m·150m 이내에 따라 100%·75%·40%·15%로 차등 반영합니다.'+
+    '<br>점수는 레이어 표시 여부와 무관하게 조회된 안전시설 전체를 기준으로 계산합니다.'+
+    (partialFail?'<br><span class="snap-note">⚠️ 일부 안전시설 조회에 실패해 실제보다 낮게 계산되었을 수 있습니다.</span>':'')+
+    (corridor&&corridor.truncated?'<br><span class="snap-note">⚠️ 조회 건수 제한으로 일부 안전시설만 반영되었습니다.</span>':'')+
     (routeSnapNote?'<br><span class="snap-note">'+routeSnapNote+'</span>':'')+
-    '<br><span style="color:#64748b">모든 이용자 유형에 같은 시설 가중치를 적용합니다. 범죄주의구간·즐겨찾기는 점수에 포함되지 않습니다. 공공데이터 기반 참고값이며 실제 안전이나 범죄 위험을 예측하지 않습니다.</span>';
+    '<br><span style="color:#64748b">모든 이용자 유형에 같은 안전시설 가중치를 적용합니다. 범죄주의구간·즐겨찾기는 점수에 포함되지 않습니다. 공공데이터 기반 참고값이며 실제 안전이나 범죄 위험을 예측하지 않습니다.</span>';
 }
 function showRoutePanelLoading(){
   currentRouteAssessment={state:'loading'};
@@ -521,7 +521,7 @@ function showRoutePanelLoading(){
   scoreEl.classList.remove('na');
   scoreEl.textContent='-';
   document.getElementById('routeSafeList').innerHTML='';
-  document.getElementById('routeReason').textContent='안전시설을 강제 경유하지 않으며, 완성된 보행 경로 주변 시설만 점수화합니다.';
+  document.getElementById('routeReason').textContent='안전시설을 강제 경유하지 않으며, 완성된 보행 경로 주변 안전시설만 점수화합니다.';
   const mobileSummary=document.getElementById('routeMobileSummary');
   if(mobileSummary)mobileSummary.textContent='보행 경로와 안전시설을 분석하고 있습니다.';
   if(typeof clearSafeTimerOffer==='function')clearSafeTimerOffer();

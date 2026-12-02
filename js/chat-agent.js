@@ -348,9 +348,9 @@ function safeWalkAgentDistanceText(value){
    ============================================================ */
 
 function safeWalkAgentBuildFacilityHistory(outcome){
-  if(outcome?.status==='location_error')return '현재 GPS 위치를 확인하지 못해 시설 조회를 실행하지 못했습니다. 주변 시설 유무는 확인되지 않았습니다.';
-  if(!outcome||!['ok','partial'].includes(outcome.status))return '안전시설 조회에 실패했습니다. 주변 시설이 없다는 뜻이 아니며 시설 유무는 확인되지 않았습니다.';
-  if(outcome.status==='partial'&&!safeWalkAgentLastFacilityResults.length)return '일부 시설 조회에 실패했고 나머지 조회 범위에서는 요청한 시설을 찾지 못했습니다. 시설 유무를 확정할 수 없습니다.';
+  if(outcome?.status==='location_error')return '현재 GPS 위치를 확인하지 못해 안전시설 조회를 실행하지 못했습니다. 주변 안전시설 유무는 확인되지 않았습니다.';
+  if(!outcome||!['ok','partial'].includes(outcome.status))return '안전시설 조회에 실패했습니다. 주변 안전시설이 없다는 뜻이 아니며 안전시설 유무는 확인되지 않았습니다.';
+  if(outcome.status==='partial'&&!safeWalkAgentLastFacilityResults.length)return '일부 안전시설 조회에 실패했고 나머지 조회 범위에서는 요청한 안전시설을 찾지 못했습니다. 안전시설 유무를 확정할 수 없습니다.';
 
   const results =
     safeWalkAgentLastFacilityResults;
@@ -390,7 +390,7 @@ function safeWalkAgentBuildFacilityHistory(outcome){
           ': ' +
           (
             item.name ||
-            '시설명 미상'
+            '안전시설명 미상'
           );
 
 
@@ -419,7 +419,7 @@ function safeWalkAgentBuildFacilityHistory(outcome){
 
 
   return (
-    (outcome.status==='partial'?'일부 자료만 조회되었습니다. 가장 가까운 시설이라고 단정할 수 없습니다. ':'') +
+    (outcome.status==='partial'?'일부 자료만 조회되었습니다. 가장 가까운 안전시설이라고 단정할 수 없습니다. ':'') +
     'SafeWalk가 현재 위치 기준 SafeMap 공공데이터를 직접 조회한 결과: ' +
     items.join(' / ')
   );
@@ -714,9 +714,9 @@ async function safeWalkAgentCallWorker(
 function isCurrentRouteAssessmentQuestion(message){
   // 전체 문장이 현재 경로의 평가를 요청할 때만 처리한다.
   const q=message.toLowerCase().replace(/[.!?。！？]+$/u,'').trim();
-  return /^(?:현재|지금|이번|이|내|제|지금의)\s*(?:보행\s*)?(?:경로|길)(?:의|는|은)?\s*(?:시설\s*)?(?:접근성\s*)?(?:평가(?:\s*결과)?|점수|결과)(?:를|을|가|는|은)?\s*(?:(?:설명|알려)\s*(?:해\s*)?(?:주(?:세요|실래요)|줘(?:요)?)|몇\s*점(?:인가요|이야|이에요)?|어때(?:요)?)?$/u.test(q) ||
+  return /^(?:현재|지금|이번|이|내|제|지금의)\s*(?:보행\s*)?(?:경로|길)(?:의|는|은)?\s*(?:(?:안전\s*)?시설\s*)?(?:접근성\s*)?(?:평가(?:\s*결과)?|점수|결과)(?:를|을|가|는|은)?\s*(?:(?:설명|알려)\s*(?:해\s*)?(?:주(?:세요|실래요)|줘(?:요)?)|몇\s*점(?:인가요|이야|이에요)?|어때(?:요)?)?$/u.test(q) ||
     /^(?:현재|이번|이)\s*경로\s*설명(?:해\s*(?:주세요|줘))?$/u.test(q) ||
-    /^(?:please )?(?:explain|show|what is|what's) (?:the )?(?:(?:infrastructure|facility) accessibility (?:result|assessment|score) for (?:my|the|this) (?:current )?route|(?:my|the|this) (?:current )?route(?:'s)? (?:accessibility )?(?:score|assessment))$/.test(q);
+    /^(?:please )?(?:explain|show|what is|what's) (?:the )?(?:(?:safety )?(?:infrastructure|facility) accessibility (?:result|assessment|score) for (?:my|the|this) (?:current )?route|(?:my|the|this) (?:current )?route(?:'s)? (?:accessibility )?(?:score|assessment))$/.test(q);
 }
 
 function currentRouteAssessmentReply(english){
@@ -724,31 +724,31 @@ function currentRouteAssessmentReply(english){
   const say=(ko,en)=>english?en:ko;
   if(!a)return say('설명할 경로가 아직 없습니다. 출발지와 목적지를 선택한 뒤 길찾기를 실행해 주세요.',
     'There is no route to explain yet. Select an origin and destination, then get directions.');
-  if(a.state==='loading')return say('현재 경로와 주변 시설을 조회하고 있습니다. 계산이 끝난 뒤 다시 눌러 주세요.',
-    'The route and nearby facilities are being checked. Ask again when the calculation finishes.');
-  if(a.state==='fallback')return say('보행 경로를 확인하지 못해 시설 접근성을 평가하지 않았습니다. 지도에 나온 점선은 두 지점을 이은 참고선입니다. 길찾기를 다시 실행해 주세요.',
+  if(a.state==='loading')return say('현재 경로와 주변 안전시설을 조회하고 있습니다. 계산이 끝난 뒤 다시 눌러 주세요.',
+    'The route and nearby safety facilities are being checked. Ask again when the calculation finishes.');
+  if(a.state==='fallback')return say('보행 경로를 확인하지 못해 안전시설 접근성을 평가하지 않았습니다. 지도에 나온 점선은 두 지점을 이은 참고선입니다. 길찾기를 다시 실행해 주세요.',
     'No walking route was found, so there is no accessibility score. The dotted line only connects the endpoints. Try getting directions again.');
-  if(a.state!=='scored')return say('보행 경로는 찾았지만 시설 조회에 실패해 점수를 계산할 수 없습니다. 시설이 0곳이라는 뜻은 아닙니다. 길찾기를 다시 실행해 주세요.',
-    'The walking route was found, but facility data could not be retrieved. An unavailable score does not mean zero facilities. Try getting directions again.');
+  if(a.state!=='scored')return say('보행 경로는 찾았지만 안전시설 조회에 실패해 점수를 계산할 수 없습니다. 안전시설이 0곳이라는 뜻은 아닙니다. 길찾기를 다시 실행해 주세요.',
+    'The walking route was found, but safety-facility data could not be retrieved. An unavailable score does not mean zero safety facilities. Try getting directions again.');
   const s=a.safety;
   const labels=english?['Police facilities','CCTV','Emergency bells','Child safety houses']:
     ['치안시설','CCTV','안전비상벨','아동안전지킴이집'];
   const names={police:labels[0],cctv:labels[1],bell:labels[2],child_house:labels[3]};
-  const lines=[say('현재 경로의 시설 접근성은 '+s.score+'/100점입니다.',
-    'The facility accessibility score for this route is '+s.score+'/100.'),
-    say('경로에서 '+s.radiusM+'m 이내에 조회된 시설은 '+s.total+'곳입니다.',
-        s.total+' facilities were found within '+s.radiusM+' m of the route.'),''];
+  const lines=[say('현재 경로의 안전시설 접근성은 '+s.score+'/100점입니다.',
+    'The safety infrastructure accessibility score for this route is '+s.score+'/100.'),
+    say('경로에서 '+s.radiusM+'m 이내에 조회된 안전시설은 '+s.total+'곳입니다.',
+        s.total+' safety facilities were found within '+s.radiusM+' m of the route.'),''];
   for(const k of FACILITY_SCORE_ORDER){
     const pts=Number(s.scoreByKey[k].toFixed(2)), cap=FACILITY_SCORE_CONFIG[k].cap;
     lines.push(say('• '+names[k]+': '+s.countsByKey[k]+'곳 · '+pts+'/'+cap+'점',
       '• '+names[k]+': '+s.countsByKey[k]+' · '+pts+'/'+cap+' points'));
   }
-  lines.push('',say('시설과 경로 사이의 거리에 따라 점수를 반영합니다. 시설별 상한을 적용한 합계를 반올림한 원점수는 '+s.facilityScore+'/'+FACILITY_TOTAL_CAP+'점입니다.',
-    'Points depend on how close each facility is to the route. After applying the category caps and rounding the total, the raw score is '+s.facilityScore+'/'+FACILITY_TOTAL_CAP+'.'));
-  if(a.partial)lines.push(say('일부 자료만 조회되어 시설 수와 점수가 실제보다 낮을 수 있습니다.',
-    'Only part of the facility data was available, so counts and points may be understated.'));
-  lines.push(say('이 점수는 공공데이터에 등록된 시설의 접근성을 나타내며, 범죄 위험이나 안전 확률을 뜻하지 않습니다.',
-    'This score describes access to facilities in the public data. It is not a measure of crime risk or the probability of safety.'));
+  lines.push('',say('안전시설과 경로 사이의 거리에 따라 점수를 반영합니다. 안전시설별 상한을 적용한 합계를 반올림한 원점수는 '+s.facilityScore+'/'+FACILITY_TOTAL_CAP+'점입니다.',
+    'Points depend on how close each safety facility is to the route. After applying the category caps and rounding the total, the raw score is '+s.facilityScore+'/'+FACILITY_TOTAL_CAP+'.'));
+  if(a.partial)lines.push(say('일부 자료만 조회되어 안전시설 수와 점수가 실제보다 낮을 수 있습니다.',
+    'Only part of the safety-facility data was available, so counts and points may be understated.'));
+  lines.push(say('이 점수는 공공데이터에 등록된 안전시설의 접근성을 나타내며, 범죄 위험이나 안전 확률을 뜻하지 않습니다.',
+    'This score describes access to safety facilities in the public data. It is not a measure of crime risk or the probability of safety.'));
   return lines.join('\n');
 }
 
