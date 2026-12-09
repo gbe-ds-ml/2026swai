@@ -148,6 +148,21 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;font-f
 .chip-row:focus-visible .sw-vis{outline:3px solid rgba(37,99,235,.4);outline-offset:2px;}
 .chip-row.loading .sw-vis .toggle-thumb .mini-spin{display:block;position:absolute;inset:4px;border:2px solid rgba(255,255,255,.55);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
 .chips,.chip-row{-webkit-user-select:none;user-select:none;}
+/* WMS 범례: 레이어 줄 안 [범례] 버튼 + 줄 아래로 펼치는 범례 */
+.chip-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.legend-btn{display:inline-flex;align-items:center;gap:3px;min-height:32px;padding:0 11px;border:1px solid var(--gray2);border-radius:16px;background:var(--white);color:var(--gray);font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.legend-btn:active{background:#f1f5f9;}
+.legend-btn:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;}
+.legend-btn.open{border-color:#94a3b8;color:var(--navy);}
+.legend-caret{display:inline-block;font-size:10px;transition:transform .2s;}
+.legend-btn.open .legend-caret{transform:rotate(180deg);}
+.wms-legend{padding:2px 0 14px 20px;border-bottom:1px solid var(--gray2);}
+.wms-legend[hidden]{display:none;}
+.wms-legend-bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:#fff;border:1px solid var(--gray2);}
+.wms-legend-bar span{flex:1;opacity:.5;}
+.wms-legend-scale{display:flex;justify-content:space-between;margin-top:4px;font-size:11px;font-weight:700;color:var(--gray);}
+.wms-legend-note{margin:7px 0 0;font-size:11px;line-height:1.5;color:var(--gray);word-break:keep-all;}
+.wms-legend-source{margin:5px 0 0;font-size:10px;line-height:1.4;color:#94a3b8;}
 .stats-bar{display:flex;gap:8px;overflow-x:auto;padding-top:10px;border-top:1px solid var(--gray2);scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 .stats-bar::-webkit-scrollbar{display:none;}
 .stat-item{flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--gray2);border-radius:10px;padding:6px 10px;}
