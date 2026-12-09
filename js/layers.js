@@ -232,11 +232,17 @@ function buildChips(){
     row.setAttribute('aria-checked',defaultOn?'true':'false');
     row.setAttribute('aria-label',m.label);
     row.setAttribute('tabindex','0');
+    const legend=m.legend&&typeof WMS_LEGEND!=='undefined'?WMS_LEGEND[m.legend]:null;
+    const legendId='wmsLegend_'+key;
     row.innerHTML=
       '<div class="chip-left"><span class="chip-dot" style="background:'+m.color+'"></span>'+
       '<div><div class="chip-label">🗺 '+m.label+'</div></div></div>'+
-      '<span class="sw-vis"><span class="toggle-thumb"><span class="mini-spin"></span></span></span>';
+      '<span class="chip-right">'+
+        (legend?'<button type="button" class="legend-btn" aria-expanded="false" aria-controls="'+legendId+'"><span>범례</span><span class="legend-caret" aria-hidden="true">▾</span></button>':'')+
+        '<span class="sw-vis"><span class="toggle-thumb"><span class="mini-spin"></span></span></span>'+
+      '</span>';
     c.appendChild(row);
+    if(legend)c.appendChild(buildWmsLegend(legendId,legend,m));
   });
   /* v2.1 추가 레이어(안심 편의점·시민 안전 평가) 칩 — havens.js */
   if(typeof appendExtraChips==='function')appendExtraChips(c);
@@ -244,6 +250,47 @@ function buildChips(){
   t.textContent=g.emoji+' '+g.label;
   t.className='group-tag '+grp;
   bindChipToggleEvents();
+}
+/* ── WMS 범례: 레이어 줄 아래로 펼치는 범례(지도를 가리지 않음) ── */
+function buildWmsLegend(id,legend,meta){
+  const box=document.createElement('div');
+  box.className='wms-legend';
+  box.id=id;
+  box.hidden=true;
+  const bar=document.createElement('div');
+  bar.className='wms-legend-bar';
+  bar.setAttribute('role','img');
+  bar.setAttribute('aria-label',legend.low+'부터 '+legend.high+'까지 '+legend.colors.length+'단계');
+  legend.colors.forEach(color=>{
+    const cell=document.createElement('span');
+    cell.style.background=color;
+    bar.appendChild(cell);
+  });
+  const scale=document.createElement('div');
+  scale.className='wms-legend-scale';
+  const low=document.createElement('span');low.textContent=legend.low;
+  const high=document.createElement('span');high.textContent=legend.high;
+  scale.append(low,high);
+  const lines=[meta.legendNote,legend.warning,legend.source].filter(Boolean);
+  box.append(bar,scale);
+  lines.forEach((text,i)=>{
+    const p=document.createElement('p');
+    p.className=i===lines.length-1&&text===legend.source?'wms-legend-source':'wms-legend-note';
+    p.textContent=text;
+    box.appendChild(p);
+  });
+  return box;
+}
+function toggleWmsLegend(btn){
+  const box=document.getElementById(btn.getAttribute('aria-controls'));
+  if(!box)return;
+  const open=box.hidden;
+  box.hidden=!open;
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  btn.classList.toggle('open',open);
+  if(open&&typeof box.scrollIntoView==='function'){
+    requestAnimationFrame(()=>box.scrollIntoView({block:'nearest',behavior:'smooth'}));
+  }
 }
 function bindChipToggleEvents(){
   const c=document.getElementById('chips');
@@ -266,6 +313,7 @@ function bindChipToggleEvents(){
     });
   }
   c.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.legend-btn'))return;
     const row=e.target.closest('.chip-row');
     if(!row||!c.contains(row)||e.pointerType==='mouse')return;
     touchStart={row,x:e.clientX,y:e.clientY,t:Date.now()};
@@ -283,12 +331,20 @@ function bindChipToggleEvents(){
   },{passive:true});
   c.addEventListener('pointercancel',()=>{touchStart=null;},{passive:true});
   c.addEventListener('click',e=>{
+    const legendBtn=e.target.closest('.legend-btn');
+    if(legendBtn&&c.contains(legendBtn)){
+      /* 범례 버튼은 레이어를 켜고 끄지 않고 범례만 펼치거나 접는다 */
+      e.preventDefault();
+      toggleWmsLegend(legendBtn);
+      return;
+    }
     if(Date.now()<suppressClickUntil){e.preventDefault();return;}
     const row=e.target.closest('.chip-row');
     if(row&&c.contains(row))flipRow(row);
   });
   c.addEventListener('keydown',e=>{
     if(e.key!==' '&&e.key!=='Enter')return;
+    if(e.target.closest('.legend-btn'))return;
     const row=e.target.closest('.chip-row');
     if(!row||!c.contains(row))return;
     e.preventDefault();

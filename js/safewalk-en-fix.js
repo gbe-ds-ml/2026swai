@@ -212,6 +212,16 @@
     '평가 패널 닫기':'Close feedback panel',
     'AI 안전 도우미 닫기':'Close AI safety guide',
 
+    /* WMS 범례 */
+    '범례':'Legend',
+    '1등급 낮음':'Grade 1 · low',
+    '10등급 높음':'Grade 10 · high',
+    '밤 시간대(20~24시) 여성 대상 범죄 발생을 밀도 분석한 등급입니다.':'Grades from a density analysis of crimes against women at night (20:00–24:00).',
+    '노인 대상 범죄 발생을 밀도 분석한 등급입니다.':'Grades from a density analysis of crimes against older adults.',
+    '어린이 대상 범죄 발생을 밀도 분석한 등급입니다.':'Grades from a density analysis of crimes against children.',
+    '등급이 높은 지역이 현재 위험하다는 의미는 아닙니다.':'A higher grade does not mean the area is dangerous right now.',
+    '출처: 생활안전지도(경찰청 밀도분석 자료)':'Source: Safety Map (Korean National Police Agency density analysis)',
+
     /* 레이어 이름 */
     '여성밤길안전':'Women’s night-walk safety',
     '노인범죄주의':'Senior crime-caution areas',
