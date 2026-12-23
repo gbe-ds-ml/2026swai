@@ -213,6 +213,7 @@
     'AI 안전 도우미 닫기':'Close AI safety guide',
 
     /* 시작 화면 선정·수상 실적 */
+    '선정·수상':'Recognition',
     '학생 맞춤형 특별치안 우수사례 선정':'Best practice in student-focused special policing',
     '2026 · 경찰청(본청, 경상북도경찰청)':'2026 · Korean National Police Agency (HQ, Gyeongbuk Provincial Police)',
     '창의융합 학생과제연구 페스티벌 최우수상':'Top Excellence Award, Creative Convergence Student Research Festival',
